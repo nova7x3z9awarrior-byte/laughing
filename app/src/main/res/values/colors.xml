@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="nexa_bg">#121316</color>
-    <color name="nexa_bar">#15161A</color>
+    <color name="nexa_bar">#151B29</color>
     <color name="nexa_surface">#1B1D22</color>
     <color name="nexa_surface_alt">#22252B</color>
     <color name="nexa_surface_elevated">#292C33</color>
-    <color name="nexa_badge_bg">#242B3A</color>
+    <color name="nexa_badge_bg">#202A40</color>
     <color name="nexa_divider">#292B30</color>
     <color name="nexa_border">#34373E</color>
     <color name="nexa_blue">#4F8DF7</color>
     <color name="nexa_blue_secondary">#3978E8</color>
-    <color name="nexa_blue_soft">#1D2A45</color>
+    <color name="nexa_blue_soft">#1B2945</color>
     <color name="nexa_blue_light">#78A9FF</color>
     <color name="nexa_ripple">#334F8DF7</color>
     <color name="nexa_danger">#E45B62</color>
