@@ -92,8 +92,8 @@ final class PlayerDialogsHelper {
         View rowExt = root.findViewById(R.id.rowOpenExternal);
         ImageView ivExt = root.findViewById(R.id.ivOpenExternal);
         TextView tvExt = root.findViewById(R.id.tvOpenExternal);
-        if (ivExt != null) ivExt.setImageTintList(ColorStateList.valueOf(0xFF65A3FF));
-        if (tvExt != null) tvExt.setTextColor(0xFF65A3FF);
+        if (ivExt != null) ivExt.setImageTintList(ColorStateList.valueOf(accent));
+        if (tvExt != null) tvExt.setTextColor(accent);
         rowExt.setVisibility(isAudio ? View.GONE : View.VISIBLE);
         rowExt.setOnClickListener(v -> {
             bs.dismiss();
@@ -111,26 +111,26 @@ final class PlayerDialogsHelper {
             LinearLayout row = new LinearLayout(act);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setMinimumHeight(UiHelper.dp(act, 40));
-            row.setPadding(UiHelper.dp(act, 12), UiHelper.dp(act, 7), UiHelper.dp(act, 12), UiHelper.dp(act, 7));
+            row.setMinimumHeight(UiHelper.dp(act, 58));
+            row.setPadding(UiHelper.dp(act, 14), UiHelper.dp(act, 10), UiHelper.dp(act, 14), UiHelper.dp(act, 10));
             if (selected) {
                 GradientDrawable selBg = new GradientDrawable();
-                selBg.setColor(0xFF1E2942);
+                selBg.setColor(0xFF123440);
                 selBg.setStroke(UiHelper.dp(act, 1), accent);
                 selBg.setCornerRadius(UiHelper.dp(act, 10));
                 row.setBackground(selBg);
             } else {
-                row.setBackgroundResource(R.drawable.bg_card_dark);
+                row.setBackgroundResource(android.R.drawable.list_selector_background);
             }
             LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            rlp.setMargins(0, UiHelper.dp(act, 3), 0, UiHelper.dp(act, 3));
+            rlp.setMargins(0, UiHelper.dp(act, 1), 0, UiHelper.dp(act, 1));
             row.setLayoutParams(rlp);
 
             TextView tvName = new TextView(act);
             tvName.setText(nm);
-            tvName.setTextColor(selected ? 0xFFF1F3F7 : 0xFF8E94A3);
-            tvName.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+            tvName.setTextColor(selected ? 0xFFF4F7FA : 0xFFA8B6C5);
+            tvName.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
             tvName.setTypeface(selected ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
             tvName.setMaxLines(2);
             tvName.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -140,9 +140,9 @@ final class PlayerDialogsHelper {
 
             if (selected) {
                 TextView tvActive = new TextView(act);
-                tvActive.setText("ACTIVE");
-                tvActive.setTextColor(0xFF65A3FF);
-                tvActive.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f);
+                tvActive.setText("●");
+                tvActive.setTextColor(accent);
+                tvActive.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
                 tvActive.setTypeface(Typeface.DEFAULT_BOLD);
                 row.addView(tvActive);
             }
