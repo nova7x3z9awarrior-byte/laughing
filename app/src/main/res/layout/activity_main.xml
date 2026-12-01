@@ -98,7 +98,7 @@
                 <HorizontalScrollView
                     android:id="@+id/chipBar"
                     android:layout_width="match_parent"
-                    android:layout_height="58dp"
+                    android:layout_height="62dp"
                     android:overScrollMode="never"
                     android:scrollbars="none">
 
@@ -112,7 +112,7 @@
                         <LinearLayout
                             android:id="@+id/chipPrivate"
                             android:layout_width="wrap_content"
-                            android:layout_height="35dp"
+                            android:layout_height="38dp"
                             android:background="@drawable/bg_chip_pill"
                             android:gravity="center_vertical"
                             android:orientation="horizontal"
@@ -674,7 +674,7 @@
         android:layout_alignParentEnd="true"
         android:layout_margin="14dp"
         android:background="@drawable/bg_btn_blue"
-        android:elevation="6dp"
+        android:elevation="4dp"
         android:gravity="center"
         android:orientation="horizontal"
         android:padding="0dp">

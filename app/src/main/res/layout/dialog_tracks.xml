@@ -97,7 +97,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="12dp"
                 android:layout_marginTop="6dp"
-                android:background="@drawable/bg_card_dark"
+                android:background="@drawable/bg_player_controls"
                 android:gravity="center_vertical"
                 android:minHeight="54dp"
                 android:orientation="horizontal"
@@ -146,7 +146,7 @@
             <LinearLayout
                 android:id="@+id/rowTrackSettings"
                 android:layout_width="match_parent"
-                android:layout_height="40dp"
+                android:layout_height="48dp"
                 android:layout_marginTop="4dp"
                 android:background="?attr/selectableItemBackground"
                 android:gravity="center_vertical"
@@ -170,7 +170,7 @@
                     android:singleLine="true"
                     android:text="Sync &amp; Advanced Settings"
                     android:textColor="@color/nexa_text_primary"
-                    android:textSize="13sp" />
+                    android:textSize="14sp" />
 
                 <ImageView
                     android:layout_width="14dp"
