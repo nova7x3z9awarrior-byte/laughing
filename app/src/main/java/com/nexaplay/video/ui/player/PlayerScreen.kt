@@ -1095,59 +1095,47 @@ private fun StripActionCircle(
         PlayerStripAction.SUBTITLES -> state.selectedSubtitleTrackId >= 0
         PlayerStripAction.EQUALIZER -> state.eqPresetIndex != 0
         PlayerStripAction.BG_PLAY -> state.isBackgroundPlay
-        PlayerStripAction.DECODER -> false
-        PlayerStripAction.MUTE -> false
+        PlayerStripAction.DECODER, PlayerStripAction.MUTE -> false
     }
     val tint = if (active) accentColor else iconColor
-    val contentDesc = when (action) {
-        PlayerStripAction.SPEED -> "Playback speed ${state.speed}x"
-        PlayerStripAction.DECODER -> "Decoder ${state.decoderMode.label}"
-        PlayerStripAction.MUTE -> "Mute"
+    val title = when (action) {
+        PlayerStripAction.SPEED -> "${state.speed}x"
+        PlayerStripAction.DECODER -> state.decoderMode.label
         else -> action.label
+    }
+    val icon: ImageVector? = when (action) {
+        PlayerStripAction.SUBTITLES -> Icons.Filled.Subtitles
+        PlayerStripAction.EQUALIZER -> Icons.Filled.GraphicEq
+        PlayerStripAction.BG_PLAY -> Icons.Filled.Headphones
+        PlayerStripAction.MUTE -> Icons.AutoMirrored.Filled.VolumeUp
+        else -> null
     }
 
     Surface(
-        color = if (active) accentColor.copy(alpha = 0.26f) else Color.Black.copy(alpha = 0.54f),
+        color = if (active) accentColor.copy(alpha = 0.22f) else Color.Black.copy(alpha = 0.58f),
         shape = RoundedCornerShape(11.dp),
-        border = BorderStroke(1.dp, if (active) accentColor else Color.White.copy(alpha = 0.16f)),
+        border = BorderStroke(1.dp, if (active) accentColor.copy(alpha = 0.85f) else Color.White.copy(alpha = 0.14f)),
         modifier = Modifier
-            .width(48.dp)
-            .height(38.dp)
+            .height(40.dp)
             .clip(RoundedCornerShape(11.dp))
             .testTag("player_strip_${action.id.lowercase()}")
             .clickable { onTrigger(action) }
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            when (action) {
-                PlayerStripAction.SPEED -> {
-                    val spdLabel = if (state.speed % 1f == 0f) "${state.speed.toInt()}X" else "${state.speed}X"
-                    Text(
-                        text = spdLabel,
-                        color = tint,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1
-                    )
-                }
-                PlayerStripAction.DECODER -> {
-                    val decLabel = when (state.decoderMode) {
-                        DecoderMode.HARDWARE -> "HW"
-                        DecoderMode.HARDWARE_PLUS -> "HW+"
-                        DecoderMode.SOFTWARE -> "SW"
-                        DecoderMode.AUTO -> "AUTO"
-                    }
-                    Text(
-                        text = decLabel,
-                        color = tint,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1
-                    )
-                }
-                PlayerStripAction.SUBTITLES -> Icon(Icons.Filled.Subtitles, contentDescription = contentDesc, tint = tint, modifier = Modifier.size(20.dp))
-                PlayerStripAction.EQUALIZER -> Icon(Icons.Filled.GraphicEq, contentDescription = contentDesc, tint = tint, modifier = Modifier.size(20.dp))
-                PlayerStripAction.BG_PLAY -> Icon(Icons.Filled.Headphones, contentDescription = contentDesc, tint = tint, modifier = Modifier.size(20.dp))
+        Row(
+            modifier = Modifier.padding(horizontal = 11.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(7.dp)
+        ) {
+            if (icon != null) {
+                Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(17.dp))
             }
+            Text(
+                text = title,
+                color = tint,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1
+            )
         }
     }
 }
