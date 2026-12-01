@@ -114,7 +114,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun scanLibraryNow() {
-        scanJob?.cancel()
+        // Ignore duplicate refresh/import requests while a scan is already running.
+        // This prevents overlapping MediaStore/SAF queries and repeated UI churn.
+        if (scanJob?.isActive == true) return
         scanJob = viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isScanning = true, errorMessage = null)
             try {
