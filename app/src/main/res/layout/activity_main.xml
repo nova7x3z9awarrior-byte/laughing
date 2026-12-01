@@ -9,7 +9,7 @@
     <LinearLayout
         android:id="@+id/topBar"
         android:layout_width="match_parent"
-        android:layout_height="68dp"
+        android:layout_height="72dp"
         android:background="@color/nexa_bar"
         android:elevation="2dp"
         android:gravity="center_vertical"
@@ -47,7 +47,7 @@
             android:maxLines="1"
             android:text="@string/app_name"
             android:textColor="@color/nexa_text_primary"
-            android:textSize="21sp"
+            android:textSize="25sp"
             android:textStyle="bold" />
 
         <ImageView
@@ -108,6 +108,30 @@
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:paddingHorizontal="14dp">
+
+                        <LinearLayout
+                            android:id="@+id/chipPrivate"
+                            android:layout_width="wrap_content"
+                            android:layout_height="35dp"
+                            android:background="@drawable/bg_chip_pill"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="13dp">
+
+                            <ImageView
+                                android:layout_width="16dp"
+                                android:layout_height="16dp"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_vault" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp"
+                                android:text="Private Folder"
+                                android:textColor="@color/nexa_text_primary"
+                                android:textSize="12.5sp" />
+                        </LinearLayout>
 
                         <LinearLayout
                             android:id="@+id/chipRecent"
@@ -265,29 +289,7 @@
                                 android:textSize="12.5sp" />
                         </LinearLayout>
 
-                        <LinearLayout
-                            android:id="@+id/chipPrivate"
-                            android:layout_width="wrap_content"
-                            android:layout_height="35dp"
-                            android:background="@drawable/bg_chip_pill"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal"
-                            android:paddingHorizontal="13dp">
 
-                            <ImageView
-                                android:layout_width="16dp"
-                                android:layout_height="16dp"
-                                android:contentDescription="@null"
-                                android:src="@drawable/ic_vault" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="6dp"
-                                android:text="Private Vault"
-                                android:textColor="@color/nexa_text_primary"
-                                android:textSize="12.5sp" />
-                        </LinearLayout>
                     </LinearLayout>
                 </HorizontalScrollView>
 

@@ -1001,11 +1001,11 @@ public class MainActivity extends AppCompatActivity {
 
     private void applyTwoToneBrandTitle() {
         String full = getString(R.string.app_name);
-        int sp = full.indexOf(' ');
-        if (sp > 0 && sp < full.length() - 1) {
+        int split = full.equalsIgnoreCase("SwiftPlayer") ? 5 : full.indexOf(' ');
+        if (split > 0 && split < full.length() - 1) {
             android.text.SpannableString ss = new android.text.SpannableString(full);
-            ss.setSpan(new android.text.style.ForegroundColorSpan(0xFFF1F3F7), 0, sp, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            ss.setSpan(new android.text.style.ForegroundColorSpan(0xFF20B8C9), sp, full.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            ss.setSpan(new android.text.style.ForegroundColorSpan(0xFFF1F3F7), 0, split, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            ss.setSpan(new android.text.style.ForegroundColorSpan(0xFF20B8C9), split, full.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             tvTopTitle.setText(ss);
         } else {
             tvTopTitle.setText(full);

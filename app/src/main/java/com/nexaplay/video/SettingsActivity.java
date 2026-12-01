@@ -274,7 +274,7 @@ public class SettingsActivity extends AppCompatActivity {
         View topDiv = null;
         if (!sections.isEmpty()) {
             topDiv = new View(this);
-            topDiv.setBackgroundColor(0xFF263746);
+            topDiv.setBackgroundColor(0xFF263442);
             LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(-1, UiHelper.dp(this, 1));
             dlp.topMargin = UiHelper.dp(this, 6);
             container.addView(topDiv, dlp);
@@ -282,11 +282,11 @@ public class SettingsActivity extends AppCompatActivity {
 
         TextView tv = new TextView(this);
         tv.setText(t);
-        tv.setTextColor(0xFF70E0E8);
-        tv.setTextSize(12f);
-        tv.setLetterSpacing(0.08f);
+        tv.setTextColor(0xFF9AA9B8);
+        tv.setTextSize(12.5f);
+        tv.setLetterSpacing(0.04f);
         tv.setTypeface(Typeface.DEFAULT_BOLD);
-        tv.setPadding(UiHelper.dp(this, 4), UiHelper.dp(this, sections.isEmpty() ? 18 : 22), UiHelper.dp(this, 4), UiHelper.dp(this, 9));
+        tv.setPadding(UiHelper.dp(this, 4), UiHelper.dp(this, sections.isEmpty() ? 18 : 24), UiHelper.dp(this, 4), UiHelper.dp(this, 10));
         tv.setTag(t);
         container.addView(tv);
         rows.add(tv);
@@ -294,10 +294,10 @@ public class SettingsActivity extends AppCompatActivity {
         currentSectionCard = new LinearLayout(this);
         currentSectionCard.setOrientation(LinearLayout.VERTICAL);
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(-1, -2);
-        clp.setMargins(0, UiHelper.dp(this, 2), 0, UiHelper.dp(this, 8));
+        clp.setMargins(0, UiHelper.dp(this, 0), 0, UiHelper.dp(this, 8));
         currentSectionCard.setLayoutParams(clp);
-        currentSectionCard.setBackgroundResource(R.drawable.bg_settings_section);
-        currentSectionCard.setClipToOutline(true);
+        currentSectionCard.setBackgroundColor(Color.TRANSPARENT);
+        currentSectionCard.setClipToOutline(false);
         container.addView(currentSectionCard);
         sections.add(new SectionHolder(topDiv, tv, currentSectionCard));
     }
@@ -306,9 +306,9 @@ public class SettingsActivity extends AppCompatActivity {
         SectionHolder cur = sections.get(sections.size() - 1);
         if (!cur.items.isEmpty()) {
             View divider = new View(this);
-            divider.setBackgroundColor(0xFF263746);
+            divider.setBackgroundColor(0xFF263442);
             LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(-1, UiHelper.dp(this, 1));
-            dlp.setMargins(UiHelper.dp(this, 16), 0, UiHelper.dp(this, 16), 0);
+            dlp.setMargins(UiHelper.dp(this, 48), 0, UiHelper.dp(this, 8), 0);
             cur.card.addView(divider, dlp);
         }
         cur.card.addView(row);
@@ -323,9 +323,9 @@ public class SettingsActivity extends AppCompatActivity {
         r.setBackgroundResource(tvAttr.resourceId);
         r.setOrientation(LinearLayout.HORIZONTAL);
         r.setGravity(Gravity.CENTER_VERTICAL);
-        r.setMinimumHeight(UiHelper.dp(this, 68));
+        r.setMinimumHeight(UiHelper.dp(this, 78));
         r.setLayoutParams(new LinearLayout.LayoutParams(-1, -2));
-        r.setPadding(UiHelper.dp(this, 16), UiHelper.dp(this, 12), UiHelper.dp(this, 16), UiHelper.dp(this, 12));
+        r.setPadding(UiHelper.dp(this, 8), UiHelper.dp(this, 13), UiHelper.dp(this, 8), UiHelper.dp(this, 13));
 
         ImageView iv = new ImageView(this);
         iv.setImageResource(iconRes);
@@ -340,7 +340,7 @@ public class SettingsActivity extends AppCompatActivity {
         sw.setThumbTintMode(PorterDuff.Mode.SRC_IN);
         sw.setTrackTintMode(PorterDuff.Mode.SRC_IN);
         sw.setThumbTintList(ColorStateList.valueOf(checked ? 0xFFFFFFFF : 0xFFE4E7EE));
-        sw.setTrackTintList(ColorStateList.valueOf(checked ? 0xFF20B8C9 : 0xFF304252));
+        sw.setTrackTintList(ColorStateList.valueOf(checked ? 0xFF20B8C9 : 0xFF3B4655));
     }
 
     private void addS(@DrawableRes int iconRes, String t, String s, boolean def, java.util.function.Consumer<Boolean> cb) {
@@ -351,9 +351,9 @@ public class SettingsActivity extends AppCompatActivity {
         clp.setMarginEnd(UiHelper.dp(this, 14));
         c.setLayoutParams(clp);
         TextView t1 = new TextView(this);
-        t1.setText(t); t1.setTextColor(0xFFF4F7FA); t1.setTextSize(15.5f);
+        t1.setText(t); t1.setTextColor(0xFFF4F7FA); t1.setTextSize(16f);
         TextView t2 = new TextView(this);
-        t2.setText(s); t2.setTextColor(0xFF9AABBA); t2.setTextSize(13f);
+        t2.setText(s); t2.setTextColor(0xFF9AABBA); t2.setTextSize(13.5f);
         t2.setPadding(0, UiHelper.dp(this, 2), 0, 0);
         c.addView(t1); c.addView(t2);
 
