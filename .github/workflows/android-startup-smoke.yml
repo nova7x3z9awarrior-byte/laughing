@@ -30,7 +30,7 @@ jobs:
         shell: bash
         run: |
           yes | sdkmanager --licenses >/dev/null
-          sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "platform-tools" "emulator" "system-images;android-35;google_apis;x86_64"
+          sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "platform-tools" "emulator" "system-images;android-36;google_apis_ps16k;x86_64"
           if [ ! -e "$ANDROID_HOME/platforms/android-37" ]; then
             ln -s "$ANDROID_HOME/platforms/android-37.0" "$ANDROID_HOME/platforms/android-37"
           fi
@@ -46,8 +46,8 @@ jobs:
       - name: Boot emulator, install and launch app
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
-          target: google_apis
+          api-level: 36
+          target: google_apis_ps16k
           arch: x86_64
           profile: pixel_2
           disable-animations: true
@@ -55,6 +55,9 @@ jobs:
             set -euxo pipefail
             APK="app/build/outputs/apk/debug/app-x86_64-debug.apk"
             test -f "$APK"
+            PAGE_SIZE="$(adb shell getconf PAGE_SIZE | tr -d "\r")"
+            echo "Emulator page size: $PAGE_SIZE"
+            test "$PAGE_SIZE" = "16384"
             adb install -r "$APK"
             adb shell pm grant com.aistudio.nexaplayer.nx30vp android.permission.READ_MEDIA_VIDEO || true
             adb logcat -c
