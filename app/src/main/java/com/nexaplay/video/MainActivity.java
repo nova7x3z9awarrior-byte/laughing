@@ -73,7 +73,7 @@ public class MainActivity extends AppCompatActivity {
     private RecyclerView recyclerView;
     private AppBarLayout appBarLayout;
     private TextView tvTopTitle, tvEmpty, tvSelectedCount, tvAllFoldersDrop, tvNavVideo, tvNavSettings, tvCountSummary, tvPullRefresh;
-    private TextView tvChipContinue, tvChipRecentlyAdded, tvChipUnplayed, tvChipRecent, tvChipFavs, tvChipPlaylist;
+    private TextView tvChipContinue, tvChipRecentlyAdded, tvChipUnplayed, tvChipRecent, tvChipFavs, tvChipPlaylist, tvResumeTitle;
     private ImageView btnBackMain, ivBrandLogo, btnViewToggle, btnFilter, ivNavVideo, ivNavSettings;
     private SearchView searchView;
     private ProgressBar scanProgressBar, pullRefreshSpinner;
@@ -183,6 +183,7 @@ public class MainActivity extends AppCompatActivity {
         btnFilter = findViewById(R.id.btnFilter);
         btnViewToggle = findViewById(R.id.btnViewToggle);
         fabResumePill = findViewById(R.id.fabResumePill);
+        tvResumeTitle = findViewById(R.id.tvResumeTitle);
         ivNavVideo = findViewById(R.id.ivNavVideo);
         ivNavSettings = findViewById(R.id.ivNavSettings);
         tvNavVideo = findViewById(R.id.tvNavVideo);
@@ -1796,6 +1797,10 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
         VideoItem target = prefs.resolveResumeTarget(openFolder, allVideos);
+        if (target != null && tvResumeTitle != null) {
+            String title = target.title == null || target.title.trim().isEmpty() ? prefs.getLastTitle() : target.title;
+            tvResumeTitle.setText(title == null ? "Resume" : title);
+        }
         fabResumePill.setVisibility(target != null ? View.VISIBLE : View.GONE);
     }
 
