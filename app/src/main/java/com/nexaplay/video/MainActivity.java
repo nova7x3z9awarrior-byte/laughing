@@ -571,9 +571,9 @@ public class MainActivity extends AppCompatActivity {
         fabResumePill.setBackground(fabBg);
         scanProgressBar.setIndeterminateTintList(ColorStateList.valueOf(accent));
         multiSelectBar.setBackgroundColor(accentSoft);
-        ((TextView) findViewById(R.id.btnBatchFav)).setTextColor(0xFF70E0E8);
-        ((TextView) findViewById(R.id.btnBatchPlaylist)).setTextColor(0xFF70E0E8);
-        ((TextView) findViewById(R.id.btnBatchVault)).setTextColor(0xFF70E0E8);
+        ((TextView) findViewById(R.id.btnBatchFav)).setTextColor(0xFF78A9FF);
+        ((TextView) findViewById(R.id.btnBatchPlaylist)).setTextColor(0xFF78A9FF);
+        ((TextView) findViewById(R.id.btnBatchVault)).setTextColor(0xFF78A9FF);
         ImageView tabVaultIcon = findViewById(R.id.ivTabVaultIcon);
         ImageView tabSettingsIcon = findViewById(R.id.ivTabSettingsIcon);
         if (tabVaultIcon != null) tabVaultIcon.setImageTintList(ColorStateList.valueOf(0xFFB8CBD8));
@@ -593,7 +593,7 @@ public class MainActivity extends AppCompatActivity {
             ivNavSettings.setImageTintList(ColorStateList.valueOf(0xFF9AABBA));
         } else {
             ivNavSettings.setBackground(pillBg);
-            ivNavSettings.setImageTintList(ColorStateList.valueOf(0xFF70E0E8));
+            ivNavSettings.setImageTintList(ColorStateList.valueOf(0xFF78A9FF));
             ivNavVideo.setBackground(null);
             ivNavVideo.setImageResource(R.drawable.ic_nav_media_inactive);
             ivNavVideo.setImageTintList(null);
