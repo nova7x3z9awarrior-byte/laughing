@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Nexa Player</string>
+    <string name="app_name">Suii Player</string>
     <string name="cd_back">Back</string>
     <string name="cd_playlist_queue">Playing Queue</string>
     <string name="cd_screenshot">Take Screenshot</string>
@@ -13,12 +13,10 @@
     <string name="cd_playback_settings">Playback Settings</string>
     <string name="cd_lock_screen">Lock Screen</string>
     <string name="cd_unlock_screen">Unlock Screen</string>
-    <string name="cd_seek_back_10">Seek backward</string>
+    <string name="cd_seek_back_10">Rewind 10 seconds</string>
     <string name="cd_prev_video">Previous Video</string>
     <string name="cd_play_pause">Play or Pause</string>
     <string name="cd_next_video">Next Video</string>
-    <string name="cd_seek_forward_10">Seek forward</string>
-    <string name="cd_fit_screen">Aspect Ratio and Zoom</string>
-    <string name="cd_search">Search library</string>
-    <string name="cd_more_options">More options</string>
+    <string name="cd_seek_forward_10">Forward 10 seconds</string>
+    <string name="cd_fit_screen">Aspect Ratio / Fit Screen</string>
 </resources>

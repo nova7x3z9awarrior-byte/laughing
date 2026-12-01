@@ -1,6 +1,5 @@
 plugins {
   alias(libs.plugins.android.application)
-  alias(libs.plugins.kotlin.compose)
 }
 
 android {
@@ -11,8 +10,8 @@ android {
     applicationId = "com.aistudio.nexaplayer.nx30vp"
     minSdk = 24
     targetSdk = 36
-    versionCode = 8
-    versionName = "4.0"
+    versionCode = 7
+    versionName = "3.0"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -56,21 +55,9 @@ android {
     targetCompatibility = JavaVersion.VERSION_17
   }
   buildFeatures {
-    compose = true
     buildConfig = true
   }
-  testOptions {
-    unitTests {
-      isIncludeAndroidResources = true
-      all {
-        val localRoboDir = file("/home/appuser/.m2/repository/org/robolectric/android-all-instrumented/16-robolectric-13921718-i7")
-        if (localRoboDir.exists()) {
-          it.systemProperty("robolectric.offline", "true")
-          it.systemProperty("robolectric.dependency.dir", localRoboDir.absolutePath)
-        }
-      }
-    }
-  }
+  testOptions { unitTests { isIncludeAndroidResources = true } }
   dependenciesInfo {
     includeInApk = false
     includeInBundle = true
@@ -78,33 +65,19 @@ android {
 }
 
 dependencies {
-  implementation(libs.androidx.core.ktx)
   implementation("androidx.appcompat:appcompat:1.7.0")
+  implementation("com.google.android.material:material:1.12.0")
+  implementation("androidx.recyclerview:recyclerview:1.3.2")
   implementation("androidx.biometric:biometric:1.1.0")
-  implementation(libs.androidx.lifecycle.runtime.ktx)
-  implementation(libs.androidx.lifecycle.viewmodel.compose)
-  implementation(libs.androidx.lifecycle.runtime.compose)
-  implementation(libs.androidx.activity.compose)
-  implementation(platform(libs.androidx.compose.bom))
-  implementation(libs.androidx.compose.ui)
-  implementation(libs.androidx.compose.ui.graphics)
-  implementation(libs.androidx.compose.ui.tooling.preview)
-  implementation(libs.androidx.compose.material3)
-  implementation(libs.androidx.compose.material.icons.core)
-  implementation(libs.androidx.compose.material.icons.extended)
-  implementation(libs.kotlinx.coroutines.core)
-  implementation(libs.kotlinx.coroutines.android)
+  implementation("androidx.core:core:1.18.0")
   implementation("org.videolan.android:libvlc-all:3.5.1")
-
-  debugImplementation(libs.androidx.compose.ui.tooling)
-  debugImplementation(libs.androidx.compose.ui.test.manifest)
+  // Unused dependencies removed/commented out to reduce APK size:
+  // implementation(libs.androidx.core.ktx)
 
   testImplementation(libs.androidx.core)
   testImplementation(libs.androidx.junit)
   testImplementation(libs.junit)
   testImplementation(libs.robolectric)
-  testImplementation(libs.androidx.compose.ui.test.junit4)
-  testImplementation(libs.kotlinx.coroutines.test)
   androidTestImplementation(libs.androidx.espresso.core)
   androidTestImplementation(libs.androidx.junit)
   androidTestImplementation(libs.androidx.runner)
