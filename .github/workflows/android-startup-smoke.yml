@@ -43,6 +43,28 @@ jobs:
       - name: Build debug APKs
         run: gradle --no-daemon --stacktrace assembleDebug
 
+      - name: Verify 16 KB APK and native ELF alignment
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIPALIGN="$ANDROID_HOME/build-tools/37.0.0/zipalign"
+          for ABI in arm64-v8a x86_64; do
+            APK="app/build/outputs/apk/debug/app-$ABI-debug.apk"
+            test -f "$APK"
+            "$ZIPALIGN" -c -P 16 -v 4 "$APK"
+            TMP="$(mktemp -d)"
+            unzip -q "$APK" "lib/$ABI/*.so" -d "$TMP"
+            while IFS= read -r -d '' LIB; do
+              while IFS= read -r ALIGN; do
+                if (( ALIGN < 0x4000 )); then
+                  echo "16 KB incompatible ELF LOAD alignment: $LIB ($ALIGN)"
+                  exit 1
+                fi
+              done < <(readelf -lW "$LIB" | awk '$1 == "LOAD" { print $NF }')
+            done < <(find "$TMP" -name '*.so' -print0)
+            rm -rf "$TMP"
+          done
+
       - name: Boot emulator, install and launch app
         uses: reactivecircus/android-emulator-runner@v2
         with:
