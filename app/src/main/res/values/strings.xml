@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">SwiftPlayer</string>
+    <string name="app_name">SUII Player</string>
     <string name="cd_back">Back</string>
     <string name="cd_playlist_queue">Playing Queue</string>
     <string name="cd_screenshot">Take Screenshot</string>
