@@ -84,7 +84,7 @@ class FolderAdapter extends RecyclerView.Adapter<FolderAdapter.VH> {
             h.tvName.setTextColor(accentColor);
         } else {
             h.tvNewCount.setVisibility(View.GONE);
-            h.tvName.setTextColor(0xFFF1F2F6);
+            h.tvName.setTextColor(0xFFF4F7FA);
         }
         h.itemView.setOnClickListener(v -> listener.onClick(f));
         h.btnMore.setOnClickListener(v -> listener.onMore(f, v));
@@ -228,7 +228,7 @@ class VideoAdapter extends RecyclerView.Adapter<VideoAdapter.VH> {
         long saved = !item.isVaultItem && item.path != null ? prefs.getPosition(item.path) : 0;
         boolean hasProgress = saved > 1000 && item.duration > 0;
         boolean isActiveResume = activeResumePath != null && activeResumePath.equals(item.path);
-        h.tvTitle.setTextColor(isActiveResume ? 0xFF4D8FF5 : 0xFFF1F2F6);
+        h.tvTitle.setTextColor(isActiveResume ? 0xFF20B8C9 : 0xFFF4F7FA);
 
         boolean isWatched = item.path != null && watchedSet.contains(item.path);
         boolean isCompleted = item.path != null && completedSet != null && completedSet.contains(item.path);
@@ -259,7 +259,7 @@ class VideoAdapter extends RecyclerView.Adapter<VideoAdapter.VH> {
             String progressText = fmt(saved) + " / " + fmt(item.duration);
             if (showBadges && !sizeTag.isEmpty()) progressText += " • " + sizeTag;
             h.tvMeta.setText(progressText);
-            h.tvMeta.setTextColor(isActiveResume ? 0xFF65A3FF : 0xFFA1A3AD);
+            h.tvMeta.setTextColor(isActiveResume ? 0xFF70E0E8 : 0xFFA8B6C5);
             if (showBadges) {
                 h.thumbProgressTrack.setVisibility(View.VISIBLE);
                 h.thumbProgressFill.setBackgroundColor(accentColor);
@@ -270,7 +270,7 @@ class VideoAdapter extends RecyclerView.Adapter<VideoAdapter.VH> {
                 h.thumbProgressTrack.setVisibility(View.GONE);
             }
         } else {
-            h.tvMeta.setTextColor(isCompleted ? 0xFF26BFA5 : 0xFFA1A3AD);
+            h.tvMeta.setTextColor(isCompleted ? 0xFF26BFA5 : 0xFFA8B6C5);
             if (showBadges) {
                 StringBuilder meta = new StringBuilder();
                 if (item.isVaultItem) meta.append("Encrypted");
