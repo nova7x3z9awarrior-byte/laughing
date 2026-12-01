@@ -11,8 +11,8 @@ android {
         applicationId = "com.aistudio.nexaplayer.nx30vp"
         minSdk = 24
         targetSdk = 36
-        versionCode = 9
-        versionName = "5.0"
+        versionCode = 10
+        versionName = "5.1"
     }
 
     buildFeatures {
@@ -71,5 +71,5 @@ dependencies {
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.compose.material3)
 
-    implementation("org.videolan.android:libvlc-all:3.5.1")
+    implementation("org.videolan.android:libvlc-all:3.7.8")
 }
