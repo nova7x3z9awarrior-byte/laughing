@@ -539,14 +539,14 @@ public class MainActivity extends AppCompatActivity {
     private void styleSearchView() {
         EditText et = searchView.findViewById(androidx.appcompat.R.id.search_src_text);
         if (et != null) {
-            et.setTextColor(0xFFF1F2F6);
+            et.setTextColor(0xFFF4F7FA);
             et.setHintTextColor(0xFF777B87);
             et.setTextSize(14f);
         }
         ImageView closeBtn = searchView.findViewById(androidx.appcompat.R.id.search_close_btn);
-        if (closeBtn != null) closeBtn.setColorFilter(0xFFB8BBC5);
+        if (closeBtn != null) closeBtn.setColorFilter(0xFFB6C5D2);
         ImageView magIcon = searchView.findViewById(androidx.appcompat.R.id.search_mag_icon);
-        if (magIcon != null) magIcon.setColorFilter(0xFFB8BBC5);
+        if (magIcon != null) magIcon.setColorFilter(0xFFB6C5D2);
     }
 
     private void toggleSearch() {
@@ -570,15 +570,15 @@ public class MainActivity extends AppCompatActivity {
         fabResumePill.setBackground(fabBg);
         scanProgressBar.setIndeterminateTintList(ColorStateList.valueOf(accent));
         multiSelectBar.setBackgroundColor(accentSoft);
-        ((TextView) findViewById(R.id.btnBatchFav)).setTextColor(0xFF65A3FF);
-        ((TextView) findViewById(R.id.btnBatchPlaylist)).setTextColor(0xFF65A3FF);
-        ((TextView) findViewById(R.id.btnBatchVault)).setTextColor(0xFF65A3FF);
+        ((TextView) findViewById(R.id.btnBatchFav)).setTextColor(0xFF70E0E8);
+        ((TextView) findViewById(R.id.btnBatchPlaylist)).setTextColor(0xFF70E0E8);
+        ((TextView) findViewById(R.id.btnBatchVault)).setTextColor(0xFF70E0E8);
         ImageView tabVaultIcon = findViewById(R.id.ivTabVaultIcon);
         ImageView tabSettingsIcon = findViewById(R.id.ivTabSettingsIcon);
         if (tabVaultIcon != null) tabVaultIcon.setImageTintList(ColorStateList.valueOf(0xFFD4D8E2));
         if (tabSettingsIcon != null) tabSettingsIcon.setImageTintList(ColorStateList.valueOf(0xFFD4D8E2));
         if (btnFilter != null) {
-            btnFilter.setImageTintList(ColorStateList.valueOf(filterSpec.isActive() ? accent : 0xFFB8BBC5));
+            btnFilter.setImageTintList(ColorStateList.valueOf(filterSpec.isActive() ? accent : 0xFFB6C5D2));
         }
 
         GradientDrawable pillBg = new GradientDrawable();
@@ -592,7 +592,7 @@ public class MainActivity extends AppCompatActivity {
             ivNavSettings.setImageTintList(ColorStateList.valueOf(0xFF8E94A3));
         } else {
             ivNavSettings.setBackground(pillBg);
-            ivNavSettings.setImageTintList(ColorStateList.valueOf(0xFF65A3FF));
+            ivNavSettings.setImageTintList(ColorStateList.valueOf(0xFF70E0E8));
             ivNavVideo.setBackground(null);
             ivNavVideo.setImageResource(R.drawable.ic_nav_media_inactive);
             ivNavVideo.setImageTintList(null);
@@ -980,10 +980,10 @@ public class MainActivity extends AppCompatActivity {
         if (chip == null || tv == null) return;
         if (active && template.getConstantState() != null) {
             chip.setBackground(template.getConstantState().newDrawable());
-            tv.setTextColor(0xFFF1F2F6);
+            tv.setTextColor(0xFFF4F7FA);
         } else {
             chip.setBackgroundResource(R.drawable.bg_chip_pill);
-            tv.setTextColor(0xFFF1F2F6);
+            tv.setTextColor(0xFFF4F7FA);
         }
     }
 
@@ -1005,7 +1005,7 @@ public class MainActivity extends AppCompatActivity {
         if (sp > 0 && sp < full.length() - 1) {
             android.text.SpannableString ss = new android.text.SpannableString(full);
             ss.setSpan(new android.text.style.ForegroundColorSpan(0xFFF1F3F7), 0, sp, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            ss.setSpan(new android.text.style.ForegroundColorSpan(0xFF4D8FF5), sp, full.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            ss.setSpan(new android.text.style.ForegroundColorSpan(0xFF20B8C9), sp, full.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             tvTopTitle.setText(ss);
         } else {
             tvTopTitle.setText(full);
@@ -1073,7 +1073,7 @@ public class MainActivity extends AppCompatActivity {
             ivBrandLogo.setVisibility(View.GONE);
             styleTopTitle(false);
             tvTopTitle.setText(openFolder.name);
-            tvTopTitle.setTextColor(0xFFF1F2F6);
+            tvTopTitle.setTextColor(0xFFF4F7FA);
             currentVideos.clear(); currentVideos.addAll(openFolder.videos);
             showVideoList();
             restoreScrollStateForKey(destKey, preservedScroll);
@@ -1258,7 +1258,7 @@ public class MainActivity extends AppCompatActivity {
 
         TextView hdr = new TextView(this);
         hdr.setText("Filter Videos");
-        hdr.setTextColor(0xFFF1F2F6);
+        hdr.setTextColor(0xFFF4F7FA);
         hdr.setTextSize(17.5f);
         hdr.setTypeface(Typeface.DEFAULT_BOLD);
         hdr.setPadding(0, UiHelper.dp(this, 12), 0, UiHelper.dp(this, 8));
@@ -1295,7 +1295,7 @@ public class MainActivity extends AppCompatActivity {
 
         TextView btnReset = new TextView(this);
         btnReset.setText("Reset");
-        btnReset.setTextColor(0xFFF1F2F6);
+        btnReset.setTextColor(0xFFF4F7FA);
         btnReset.setTextSize(14f);
         btnReset.setGravity(Gravity.CENTER);
         btnReset.setBackgroundResource(R.drawable.bg_chip_pill);
@@ -1338,7 +1338,7 @@ public class MainActivity extends AppCompatActivity {
     private void addFilterGroup(LinearLayout parent, String title, String[] labels, int selectedIdx, int accent, java.util.function.IntConsumer onPick) {
         TextView lbl = new TextView(this);
         lbl.setText(title);
-        lbl.setTextColor(0xFFA1A3AD);
+        lbl.setTextColor(0xFFA8B6C5);
         lbl.setTextSize(12f);
         lbl.setTypeface(Typeface.DEFAULT_BOLD);
         lbl.setPadding(0, UiHelper.dp(this, 10), 0, UiHelper.dp(this, 6));
@@ -1350,7 +1350,7 @@ public class MainActivity extends AppCompatActivity {
             RadioButton rb = new RadioButton(this);
             rb.setId(View.generateViewId());
             rb.setText(labels[i]);
-            rb.setTextColor(0xFFF1F2F6);
+            rb.setTextColor(0xFFF4F7FA);
             rb.setTextSize(14f);
             rb.setButtonTintList(tint);
             final int idx = i;
