@@ -258,8 +258,8 @@ public class PlayerActivity extends AppCompatActivity implements PlayerDialogsHe
         }
 
         int ac = prefs.getAccentColor();
-        tvFastBadge.setTextColor(0xFF70E0E8);
-        tvAbBadge.setTextColor(0xFF70E0E8);
+        tvFastBadge.setTextColor(0xFF78A9FF);
+        tvAbBadge.setTextColor(0xFF78A9FF);
         seekBar.setProgressTintList(ColorStateList.valueOf(ac));
         seekBar.setThumbTintList(ColorStateList.valueOf(ac));
 
@@ -2235,7 +2235,7 @@ public class PlayerActivity extends AppCompatActivity implements PlayerDialogsHe
         String[] decLabels = {"Auto", "HW", "HW+", "SW"};
 
         TextView tvSummary = root.findViewById(R.id.tvToolsSummary);
-        tvSummary.setTextColor(0xFF70E0E8);
+        tvSummary.setTextColor(0xFF78A9FF);
         tvSummary.setText(String.format(Locale.US, "%.2fx • %s", currentSpeed, decLabels[activeDecoder]));
 
         TextView[] decChips = {
@@ -2502,17 +2502,17 @@ public class PlayerActivity extends AppCompatActivity implements PlayerDialogsHe
         LinearLayout presetsRow = root.findViewById(R.id.speedPresetsRow);
         Switch swPitch = root.findViewById(R.id.swSpeedPitch);
 
-        tvVal.setTextColor(0xFF70E0E8);
+        tvVal.setTextColor(0xFF78A9FF);
         sb.setProgressTintList(ColorStateList.valueOf(accent));
 
         if (swPitch != null) {
             boolean pOn = prefs.isPitchPreserveSpeed();
             swPitch.setChecked(pOn);
             swPitch.setThumbTintList(ColorStateList.valueOf(pOn ? 0xFFFFFFFF : 0xFFE4E7EE));
-            swPitch.setTrackTintList(ColorStateList.valueOf(pOn ? 0xFF20B8C9 : 0xFF202F3D));
+            swPitch.setTrackTintList(ColorStateList.valueOf(pOn ? 0xFF4F8DF7 : 0xFF202F3D));
             swPitch.setOnCheckedChangeListener((b, chk) -> {
                 swPitch.setThumbTintList(ColorStateList.valueOf(chk ? 0xFFFFFFFF : 0xFFE4E7EE));
-                swPitch.setTrackTintList(ColorStateList.valueOf(chk ? 0xFF20B8C9 : 0xFF2A2E3B));
+                swPitch.setTrackTintList(ColorStateList.valueOf(chk ? 0xFF4F8DF7 : 0xFF2A2E3B));
                 prefs.raw().edit().putBoolean("pitch_preserve", chk).apply();
                 showHud(chk ? "Pitch Preservation: ON" : "Pitch Preservation: OFF");
             });
