@@ -10,8 +10,8 @@
         android:id="@+id/topBar"
         android:layout_width="match_parent"
         android:layout_height="72dp"
-        android:background="@color/nexa_bar"
-        android:elevation="2dp"
+        android:background="#171E2D"
+        android:elevation="0dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="10dp">
@@ -99,6 +99,7 @@
                     android:id="@+id/chipBar"
                     android:layout_width="match_parent"
                     android:layout_height="62dp"
+                    android:background="@color/nexa_bg"
                     android:overScrollMode="never"
                     android:scrollbars="none">
 
@@ -107,7 +108,33 @@
                         android:layout_height="match_parent"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
-                        android:paddingHorizontal="14dp">
+                        android:paddingHorizontal="16dp">
+
+                        <LinearLayout
+                            android:id="@+id/chipPremium"
+                            android:layout_width="wrap_content"
+                            android:layout_height="38dp"
+                            android:layout_marginEnd="8dp"
+                            android:background="@drawable/bg_chip_pill"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="14dp">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="♕"
+                                android:textColor="#78A9FF"
+                                android:textSize="20sp" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="8dp"
+                                android:text="Premium"
+                                android:textColor="@color/nexa_text_primary"
+                                android:textSize="14sp" />
+                        </LinearLayout>
 
                         <LinearLayout
                             android:id="@+id/chipPrivate"
@@ -298,7 +325,7 @@
                     android:id="@+id/subFilterBar"
                     android:layout_width="match_parent"
                     android:layout_height="54dp"
-                    android:background="@color/nexa_bar"
+                    android:background="@color/nexa_bg"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:paddingStart="16dp"
@@ -690,7 +717,7 @@
 
     <LinearLayout
         android:id="@+id/fabResumePill"
-        android:layout_width="48dp"
+        android:layout_width="wrap_content"
         android:layout_height="48dp"
         android:layout_above="@id/bottomDivider"
         android:layout_alignParentEnd="true"
@@ -699,7 +726,8 @@
         android:elevation="4dp"
         android:gravity="center"
         android:orientation="horizontal"
-        android:padding="0dp">
+        android:paddingStart="16dp"
+        android:paddingEnd="18dp">
 
         <ImageView
             android:id="@+id/ivResumePlay"
@@ -712,7 +740,13 @@
             android:id="@+id/tvResumeTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:visibility="gone" />
+            android:layout_marginStart="10dp"
+            android:ellipsize="end"
+            android:maxWidth="150dp"
+            android:maxLines="1"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
     <View
@@ -727,7 +761,7 @@
         android:layout_width="match_parent"
         android:layout_height="72dp"
         android:layout_alignParentBottom="true"
-        android:background="@color/nexa_bar"
+        android:background="@color/nexa_bg"
         android:elevation="10dp"
         android:orientation="horizontal">
 
