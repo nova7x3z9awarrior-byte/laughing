@@ -23,20 +23,21 @@ import org.junit.Test
 class NexaPlayerLogicTest {
 
     @Test
-    fun `default category order matches specification and omits Continue Watching`() {
-        val ids = HomeCategory.DEFAULT_ORDER
+    fun `default category order includes Continue in the configured position`() {
         assertEquals(
             listOf(
                 HomeCategory.RECENTLY_PLAYED,
-                HomeCategory.PRIVATE_VAULT,
                 HomeCategory.FAVORITES,
                 HomeCategory.PLAYLISTS,
+                HomeCategory.CONTINUE_WATCHING,
+                HomeCategory.UNPLAYED,
                 HomeCategory.RECENTLY_ADDED,
-                HomeCategory.UNPLAYED
+                HomeCategory.PRIVATE_VAULT
             ),
-            ids
+            HomeCategory.DEFAULT_ORDER
         )
-        assertFalse(ids.any { it.label.contains("Continue Watching", ignoreCase = true) })
+        assertEquals("Continue", HomeCategory.CONTINUE_WATCHING.label)
+        assertEquals("continue_watching", HomeCategory.fromId("continue_watching")?.id)
     }
 
     @Test
