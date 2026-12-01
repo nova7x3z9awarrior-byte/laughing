@@ -1,0 +1,6 @@
+{
+  "name": "Nexa Player",
+  "description": "Fully offline Android video player powered by LibVLC 3.5.1 with smooth seeking, customizable themes, gestures, subtitles, audio tracks, background play, PiP, and AES-GCM private vault.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
