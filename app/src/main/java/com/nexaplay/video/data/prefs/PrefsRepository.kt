@@ -97,7 +97,7 @@ data class SettingsSnapshot(
     val hapticFeedback: Boolean = true,
     // Audio & EQ
     val preferredAudioLanguage: String = "Auto",
-    val audioFadeInOnStart: Boolean = true,
+    val audioFadeInOnStart: Boolean = false,
     val audioFocusEnabled: Boolean = true,
     val stereoDownmixMono: Boolean = false,
     val defaultAudioDelayMs: Long = 0L,
@@ -471,7 +471,7 @@ class PrefsRepository private constructor(context: Context) {
             .apply()
         updateSnapshot {
             it.copy(
-                preferredAudioLanguage = "Auto", audioFadeInOnStart = true,
+                preferredAudioLanguage = "Auto", audioFadeInOnStart = false,
                 audioFocusEnabled = true, stereoDownmixMono = false,
                 defaultAudioDelayMs = 0L, defaultEqPreset = 0, defaultVolumeBoost = 100
             )
@@ -1232,7 +1232,7 @@ class PrefsRepository private constructor(context: Context) {
             compactGestureHud = prefs.getBoolean("compact_hud", true),
             hapticFeedback = prefs.getBoolean("haptic_fb", true),
             preferredAudioLanguage = prefs.getString("audio_lang", "Auto") ?: "Auto",
-            audioFadeInOnStart = prefs.getBoolean("audio_fade_in", true),
+            audioFadeInOnStart = prefs.getBoolean("audio_fade_in", false),
             audioFocusEnabled = prefs.getBoolean("audio_focus", true),
             stereoDownmixMono = prefs.getBoolean("mono_audio", false),
             defaultAudioDelayMs = prefs.getLong("audio_delay", 0L),
