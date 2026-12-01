@@ -52,6 +52,31 @@ jobs:
       - name: Run tests and build APK
         run: gradle --no-daemon --stacktrace testDebugUnitTest assembleDebug
 
+      - name: Launch app on Android emulator (startup smoke test)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            set -euxo pipefail
+            APK=app/build/outputs/apk/debug/app-x86_64-debug.apk
+            test -f "$APK"
+            adb install -r "$APK"
+            adb shell pm grant com.aistudio.nexaplayer.nx30vp android.permission.READ_MEDIA_VIDEO
+            adb logcat -c
+            adb shell am start -W -n com.aistudio.nexaplayer.nx30vp/com.nexaplay.video.MainActivity
+            sleep 8
+            ACTIVITY_STATE="$(adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' || true)"
+            echo "$ACTIVITY_STATE"
+            if ! echo "$ACTIVITY_STATE" | grep -q 'com.nexaplay.video.MainActivity'; then
+              echo 'MainActivity did not remain in the foreground. Crash log follows:'
+              adb logcat -d -v threadtime | grep -E -A 30 -B 5 'FATAL EXCEPTION|AndroidRuntime|Fatal signal|nexaplay' || true
+              exit 1
+            fi
+            adb shell am force-stop com.aistudio.nexaplayer.nx30vp
+
       - name: Upload debug APK
         if: success()
         uses: actions/upload-artifact@v6
