@@ -188,8 +188,9 @@ class PlayerActivity : AppCompatActivity() {
         } else {
             if (s.showStatusBarClock) insetsController.show(WindowInsetsCompat.Type.statusBars())
             else insetsController.hide(WindowInsetsCompat.Type.statusBars())
-            if (s.showNavBarWithControls) insetsController.show(WindowInsetsCompat.Type.navigationBars())
-            else insetsController.hide(WindowInsetsCompat.Type.navigationBars())
+            // Keep the player navigation bar hidden in both states. Revealing it on every
+            // tap changes the available window size and makes the player controls jump.
+            insetsController.hide(WindowInsetsCompat.Type.navigationBars())
         }
     }
 
