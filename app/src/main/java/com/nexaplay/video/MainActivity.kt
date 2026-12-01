@@ -70,16 +70,17 @@ class MainActivity : ComponentActivity() {
 
             LaunchedEffect(Unit) {
                 permissionGranted = ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
-                if (!permissionGranted) {
-                    loading = false
-                    permissionLauncher.launch(permission)
-                }
+                // Defer the permission prompt until the user taps Grant access.
+                // This avoids launching an activity-result dialog during first composition.
+                loading = false
             }
 
             LaunchedEffect(permissionGranted, refreshKey) {
                 if (permissionGranted) {
                     loading = true
-                    videos = withContext(Dispatchers.IO) { scanVideos() }
+                    videos = withContext(Dispatchers.IO) {
+                        runCatching { scanVideos() }.getOrElse { emptyList() }
+                    }
                     loading = false
                 }
             }
