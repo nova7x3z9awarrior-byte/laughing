@@ -59,7 +59,7 @@ class NexaPlayerRobolectricTest {
     }
 
     @Test
-    fun `home layout shows Nexa Player branding, 6 category chips, and exactly 2 bottom nav tabs`() {
+    fun `home layout shows Nexa Player branding, 7 category chips, and exactly 2 bottom nav tabs`() {
         composeRule.onNodeWithText("Nexa Player").assertIsDisplayed()
         composeRule.onNodeWithTag("toolbar_view_mode_toggle").assertIsDisplayed()
         composeRule.onNodeWithTag("toolbar_search_button").assertIsDisplayed()
@@ -71,6 +71,7 @@ class NexaPlayerRobolectricTest {
         composeRule.onNodeWithTag("category_chip_favorites").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("category_chip_playlists").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("category_chip_recently_added").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("category_chip_continue_watching").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("category_chip_unplayed").performScrollTo().assertIsDisplayed()
 
         composeRule.onNodeWithTag("bottom_nav_local").assertIsDisplayed()
@@ -78,20 +79,21 @@ class NexaPlayerRobolectricTest {
     }
 
     @Test
-    fun `default category order matches specification and supports reset`() {
+    fun `default category order includes Continue and supports reset`() {
         val defIds = prefs.settings.value.categoryOrder.map { it.category }
         assertEquals(
             listOf(
                 HomeCategory.RECENTLY_PLAYED,
-                HomeCategory.PRIVATE_VAULT,
                 HomeCategory.FAVORITES,
                 HomeCategory.PLAYLISTS,
+                HomeCategory.CONTINUE_WATCHING,
+                HomeCategory.UNPLAYED,
                 HomeCategory.RECENTLY_ADDED,
-                HomeCategory.UNPLAYED
+                HomeCategory.PRIVATE_VAULT
             ),
             defIds
         )
-        assertFalse(defIds.any { it.label.contains("Continue Watching", ignoreCase = true) })
+        assertTrue(defIds.contains(HomeCategory.CONTINUE_WATCHING))
 
         val reordered = prefs.settings.value.categoryOrder.reversed()
         prefs.setCategoryOrder(reordered)
