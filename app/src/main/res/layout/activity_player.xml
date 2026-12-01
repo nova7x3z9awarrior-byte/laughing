@@ -658,27 +658,13 @@ oding="utf-8"?>
             android:gravity="center"
             android:orientation="horizontal">
 
-            <ImageView
-                android:id="@+id/btnMute"
-                android:layout_width="@dimen/player_top_btn_size"
-                android:layout_height="@dimen/player_top_btn_size"
-                android:layout_margin="4dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/cd_mute"
-                android:padding="@dimen/player_top_icon_pad"
-                android:src="@drawable/ic_volume" />
+            
 
-            <ImageView
-                android:id="@+id/btnRotate"
-                android:layout_width="@dimen/player_top_btn_size"
-                android:layout_height="@dimen/player_top_btn_size"
-                android:layout_margin="4dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/cd_rotate"
-                android:padding="@dimen/player_top_icon_pad"
-                android:src="@drawable/ic_rotate" />
+            
 
-            <ImageView
+            
+        
+<ImageView
                 android:id="@+id/btnScreenshot"
                 android:layout_width="@dimen/player_top_btn_size"
                 android:layout_height="@dimen/player_top_btn_size"
@@ -687,7 +673,25 @@ oding="utf-8"?>
                 android:contentDescription="@string/cd_screenshot"
                 android:padding="@dimen/player_top_icon_pad"
                 android:src="@drawable/ic_screenshot" />
-        </LinearLayout>
+<ImageView
+                android:id="@+id/btnMute"
+                android:layout_width="@dimen/player_top_btn_size"
+                android:layout_height="@dimen/player_top_btn_size"
+                android:layout_margin="4dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/cd_mute"
+                android:padding="@dimen/player_top_icon_pad"
+                android:src="@drawable/ic_volume" />
+<ImageView
+                android:id="@+id/btnRotate"
+                android:layout_width="@dimen/player_top_btn_size"
+                android:layout_height="@dimen/player_top_btn_size"
+                android:layout_margin="4dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/cd_rotate"
+                android:padding="@dimen/player_top_icon_pad"
+                android:src="@drawable/ic_rotate" />
+            </LinearLayout>
 
         <LinearLayout
             android:id="@+id/bottomControls"
