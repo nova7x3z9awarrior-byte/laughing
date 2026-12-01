@@ -115,7 +115,7 @@ final class PlayerDialogsHelper {
             row.setPadding(UiHelper.dp(act, 14), UiHelper.dp(act, 10), UiHelper.dp(act, 14), UiHelper.dp(act, 10));
             if (selected) {
                 GradientDrawable selBg = new GradientDrawable();
-                selBg.setColor(0xFF123440);
+                selBg.setColor(0xFF1D2B49);
                 selBg.setStroke(UiHelper.dp(act, 1), accent);
                 selBg.setCornerRadius(UiHelper.dp(act, 10));
                 row.setBackground(selBg);
