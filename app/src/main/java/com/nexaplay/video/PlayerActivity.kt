@@ -180,18 +180,12 @@ class PlayerActivity : AppCompatActivity() {
     }
 
     private fun updateSystemBars(controlsVisible: Boolean) {
-        val s = prefs.settings.value
+        // Keep both system bars hidden during playback. Showing the navigation bar
+        // whenever controls appear changes the window insets and shifts the overlay.
         val insetsController = WindowCompat.getInsetsController(window, window.decorView)
-        insetsController.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        if (!controlsVisible) {
-            insetsController.hide(WindowInsetsCompat.Type.systemBars())
-        } else {
-            if (s.showStatusBarClock) insetsController.show(WindowInsetsCompat.Type.statusBars())
-            else insetsController.hide(WindowInsetsCompat.Type.statusBars())
-            // Keep the player navigation bar hidden in both states. Revealing it on every
-            // tap changes the available window size and makes the player controls jump.
-            insetsController.hide(WindowInsetsCompat.Type.navigationBars())
-        }
+        insetsController.systemBarsBehavior =
+            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        insetsController.hide(WindowInsetsCompat.Type.systemBars())
     }
 
     private fun updateKeepScreenOn(keep: Boolean) {
