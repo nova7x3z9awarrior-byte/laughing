@@ -498,22 +498,13 @@ fun PlayerScreen(
         }
 
         if (seekHudText != null && !isInPip) {
-            seekHudText?.let { (target, delta) ->
-                Surface(
-                    color = Color.Black.copy(alpha = 0.72f),
-                    shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(1.dp, seekColor.copy(alpha = 0.6f)),
-                    modifier = Modifier.align(Alignment.Center)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(target, style = MaterialTheme.typography.titleLarge, color = Color.White)
-                        Text(delta, style = MaterialTheme.typography.labelLarge, color = seekColor)
-                    }
-                }
-            }
+            Text(
+                text = seekHudText?.first.orEmpty(),
+                style = MaterialTheme.typography.headlineMedium,
+                color = Color.White,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.align(Alignment.Center)
+            )
         }
 
         if (doubleTapHudText != null && !isInPip) {
@@ -689,10 +680,10 @@ fun PlayerScreen(
                     val pinnedActions = remember(playerTheme.pinnedStripActions, playerTheme.pinnedStripCount) {
                         val mapped = playerTheme.pinnedStripActions.mapNotNull { PlayerStripAction.fromId(it) }.distinct()
                         val base = if (mapped.isNotEmpty()) mapped else PlayerStripAction.DEFAULT_PINNED.mapNotNull { PlayerStripAction.fromId(it) }
-                        base.take(playerTheme.pinnedStripCount.coerceIn(3, 4))
+                        base.filterNot { it == PlayerStripAction.MUTE }.take(playerTheme.pinnedStripCount.coerceIn(3, 4))
                     }
                     val allStripActions = remember(pinnedActions) {
-                        (pinnedActions + PlayerStripAction.entries.filter { it !in pinnedActions })
+                        pinnedActions + PlayerStripAction.entries.filter { it !in pinnedActions && it != PlayerStripAction.MUTE }
                     }
                     val visibleStripActions = if (stripExpanded) allStripActions else pinnedActions
 
@@ -738,7 +729,6 @@ fun PlayerScreen(
                                         PlayerStripAction.EQUALIZER -> activePanel = ActivePlayerPanel.EQUALIZER
                                         PlayerStripAction.BG_PLAY -> controller.toggleBackgroundPlay()
                                         PlayerStripAction.DECODER -> activePanel = ActivePlayerPanel.DECODER
-                                        PlayerStripAction.MUTE -> controller.setMuted(!state.isMuted)
                                     }
                                 }
                             )
@@ -1106,23 +1096,24 @@ private fun StripActionCircle(
         PlayerStripAction.EQUALIZER -> state.eqPresetIndex != 0
         PlayerStripAction.BG_PLAY -> state.isBackgroundPlay
         PlayerStripAction.DECODER -> false
-        PlayerStripAction.MUTE -> state.isMuted
+        PlayerStripAction.MUTE -> false
     }
     val tint = if (active) accentColor else iconColor
     val contentDesc = when (action) {
         PlayerStripAction.SPEED -> "Playback speed ${state.speed}x"
         PlayerStripAction.DECODER -> "Decoder ${state.decoderMode.label}"
-        PlayerStripAction.MUTE -> if (state.isMuted) "Unmute" else "Mute"
+        PlayerStripAction.MUTE -> "Mute"
         else -> action.label
     }
 
     Surface(
         color = if (active) accentColor.copy(alpha = 0.26f) else Color.Black.copy(alpha = 0.54f),
-        shape = CircleShape,
-        border = BorderStroke(1.dp, if (active) accentColor else Color.White.copy(alpha = 0.18f)),
+        shape = RoundedCornerShape(11.dp),
+        border = BorderStroke(1.dp, if (active) accentColor else Color.White.copy(alpha = 0.16f)),
         modifier = Modifier
-            .size(42.dp)
-            .clip(CircleShape)
+            .width(48.dp)
+            .height(38.dp)
+            .clip(RoundedCornerShape(11.dp))
             .testTag("player_strip_${action.id.lowercase()}")
             .clickable { onTrigger(action) }
     ) {
@@ -1156,12 +1147,6 @@ private fun StripActionCircle(
                 PlayerStripAction.SUBTITLES -> Icon(Icons.Filled.Subtitles, contentDescription = contentDesc, tint = tint, modifier = Modifier.size(20.dp))
                 PlayerStripAction.EQUALIZER -> Icon(Icons.Filled.GraphicEq, contentDescription = contentDesc, tint = tint, modifier = Modifier.size(20.dp))
                 PlayerStripAction.BG_PLAY -> Icon(Icons.Filled.Headphones, contentDescription = contentDesc, tint = tint, modifier = Modifier.size(20.dp))
-                PlayerStripAction.MUTE -> Icon(
-                    if (state.isMuted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
-                    contentDescription = contentDesc,
-                    tint = tint,
-                    modifier = Modifier.size(20.dp)
-                )
             }
         }
     }
