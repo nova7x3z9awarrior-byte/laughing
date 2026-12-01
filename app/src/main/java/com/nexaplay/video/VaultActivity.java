@@ -136,8 +136,8 @@ public class VaultActivity extends AppCompatActivity {
 
     private void buildKeypad() {
         LinearLayout kp = findViewById(R.id.pinKeypad);
-        int keyH = UiHelper.dp(this, 50);
-        int margin = UiHelper.dp(this, 5);
+        int keyH = UiHelper.dp(this, 54);
+        int margin = UiHelper.dp(this, 4);
         int radius = UiHelper.dp(this, 12);
         int accent = prefs.getAccentColor();
         String[][] keys = {{"1","2","3"},{"4","5","6"},{"7","8","9"},{"C","0","⌫"}};
@@ -147,12 +147,12 @@ public class VaultActivity extends AppCompatActivity {
                 TextView t = new TextView(this);
                 t.setText(k);
                 t.setTextSize(k.equals("C") ? 15.5f : 19.5f);
-                t.setTextColor(k.equals("⌫") ? accent : k.equals("C") ? 0xFFA1A3AD : 0xFFF1F2F6);
+                t.setTextColor(k.equals("⌫") ? accent : k.equals("C") ? 0xFF9AABBA : 0xFFF4F7FA);
                 t.setTypeface(Typeface.DEFAULT_BOLD);
                 t.setGravity(Gravity.CENTER);
                 GradientDrawable gd = new GradientDrawable();
-                gd.setColor(0xFF171B26);
-                gd.setStroke(UiHelper.dp(this, 1), 0xFF292D3A);
+                gd.setColor(0xFF182633);
+                gd.setStroke(UiHelper.dp(this, 1), 0xFF304252);
                 gd.setCornerRadius(radius);
                 t.setBackground(gd);
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, keyH, 1f);
