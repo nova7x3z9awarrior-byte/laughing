@@ -990,7 +990,7 @@ public class MainActivity extends AppCompatActivity {
     private void styleTopTitle(boolean isBrandHome) {
         if (isBrandHome) {
             tvTopTitle.setTypeface(brandTypeface, Typeface.BOLD);
-            tvTopTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 21f);
+            tvTopTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 25f);
             tvTopTitle.setLetterSpacing(0.01f);
         } else {
             tvTopTitle.setTypeface(regularTitleTypeface, Typeface.NORMAL);
