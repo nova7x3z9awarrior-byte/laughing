@@ -563,7 +563,7 @@ fun PlayerScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .windowInsetsPadding(WindowInsets.navigationBarsIgnoringVisibility)
                     .padding(horizontal = 14.dp, vertical = verticalPadDp),
                 contentAlignment = Alignment.BottomCenter
             ) {
@@ -620,7 +620,7 @@ fun PlayerScreen(
                                 listOf(Color.Black.copy(alpha = panelAlpha), Color.Transparent)
                             )
                         )
-                        .windowInsetsPadding(WindowInsets.safeDrawing)
+                        .windowInsetsPadding(WindowInsets.statusBarsIgnoringVisibility)
                 ) {
                     Row(
                         modifier = Modifier
@@ -766,7 +766,7 @@ fun PlayerScreen(
                                 listOf(Color.Transparent, Color.Black.copy(alpha = panelAlpha))
                             )
                         )
-                        .windowInsetsPadding(WindowInsets.safeDrawing)
+                        .windowInsetsPadding(WindowInsets.navigationBarsIgnoringVisibility)
                         .padding(horizontal = 14.dp, vertical = bottomVPadDp)
                 ) {
                     val dispPos = if (isScrubbing) scrubMs else state.positionMs
@@ -957,7 +957,7 @@ fun PlayerScreen(
                             Modifier
                         } else {
                             Modifier
-                                .windowInsetsPadding(WindowInsets.safeDrawing)
+                                .windowInsetsPadding(WindowInsets.statusBarsIgnoringVisibility)
                                 .padding(horizontal = 14.dp, vertical = 14.dp)
                         }
                     )
@@ -981,7 +981,7 @@ fun PlayerScreen(
                 ) {
                     Box(
                         modifier = Modifier
-                            .then(if (isBottomSheetSpeed) Modifier.windowInsetsPadding(WindowInsets.navigationBars) else Modifier)
+                            .then(if (isBottomSheetSpeed) Modifier.windowInsetsPadding(WindowInsets.navigationBarsIgnoringVisibility) else Modifier)
                             .padding(14.dp)
                     ) {
                         when (activePanel) {
