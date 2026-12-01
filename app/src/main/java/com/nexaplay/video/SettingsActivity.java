@@ -2,6 +2,7 @@ package com.nexaplay.video;
 
 import android.content.Intent;
 import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.graphics.Typeface;
 import android.net.Uri;
@@ -340,7 +341,7 @@ public class SettingsActivity extends AppCompatActivity {
         sw.setThumbTintMode(PorterDuff.Mode.SRC_IN);
         sw.setTrackTintMode(PorterDuff.Mode.SRC_IN);
         sw.setThumbTintList(ColorStateList.valueOf(checked ? 0xFFFFFFFF : 0xFFE4E7EE));
-        sw.setTrackTintList(ColorStateList.valueOf(checked ? 0xFF20B8C9 : 0xFF3B4655));
+        sw.setTrackTintList(ColorStateList.valueOf(checked ? 0xFF4F8DF7 : 0xFF3B4655));
     }
 
     private void addS(@DrawableRes int iconRes, String t, String s, boolean def, java.util.function.Consumer<Boolean> cb) {

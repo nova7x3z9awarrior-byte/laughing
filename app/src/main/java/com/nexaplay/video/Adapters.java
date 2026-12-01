@@ -228,7 +228,7 @@ class VideoAdapter extends RecyclerView.Adapter<VideoAdapter.VH> {
         long saved = !item.isVaultItem && item.path != null ? prefs.getPosition(item.path) : 0;
         boolean hasProgress = saved > 1000 && item.duration > 0;
         boolean isActiveResume = activeResumePath != null && activeResumePath.equals(item.path);
-        h.tvTitle.setTextColor(isActiveResume ? 0xFF20B8C9 : 0xFFF4F7FA);
+        h.tvTitle.setTextColor(isActiveResume ? 0xFF4F8DF7 : 0xFFF4F7FA);
 
         boolean isWatched = item.path != null && watchedSet.contains(item.path);
         boolean isCompleted = item.path != null && completedSet != null && completedSet.contains(item.path);
@@ -259,7 +259,7 @@ class VideoAdapter extends RecyclerView.Adapter<VideoAdapter.VH> {
             String progressText = fmt(saved) + " / " + fmt(item.duration);
             if (showBadges && !sizeTag.isEmpty()) progressText += " • " + sizeTag;
             h.tvMeta.setText(progressText);
-            h.tvMeta.setTextColor(isActiveResume ? 0xFF70E0E8 : 0xFFA8B6C5);
+            h.tvMeta.setTextColor(isActiveResume ? 0xFF4F8DF7 : 0xFFA8B6C5);
             if (showBadges) {
                 h.thumbProgressTrack.setVisibility(View.VISIBLE);
                 h.thumbProgressFill.setBackgroundColor(accentColor);

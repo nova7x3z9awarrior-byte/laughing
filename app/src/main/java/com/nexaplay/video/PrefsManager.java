@@ -72,8 +72,8 @@ public class PrefsManager {
     public boolean isShowExt() { return p.getBoolean("show_ext", true); }
     public int getAccentIndex() { return 0; }
     public void setAccentIndex(int idx) { p.edit().putInt("accent_idx", 0).apply(); }
-    public int getAccentColor() { return 0xFF20B8C9; }
-    public int getAccentSoftColor() { return 0xFF123440; }
+    public int getAccentColor() { return 0xFF4F8DF7; }
+    public int getAccentSoftColor() { return 0xFF1D2B49; }
     public boolean isShowResumeFab() { return p.getBoolean("show_resume_fab", true); }
     public boolean isShowVideoBadges() { return p.getBoolean("show_video_badges", true); }
     public int getGridColumns() { return p.getInt("grid_cols", 2); }

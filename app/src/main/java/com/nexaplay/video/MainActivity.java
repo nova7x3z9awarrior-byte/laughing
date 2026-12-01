@@ -73,7 +73,7 @@ public class MainActivity extends AppCompatActivity {
     private RecyclerView recyclerView;
     private AppBarLayout appBarLayout;
     private TextView tvTopTitle, tvEmpty, tvSelectedCount, tvAllFoldersDrop, tvNavVideo, tvNavSettings, tvCountSummary, tvPullRefresh;
-    private TextView tvChipContinue, tvChipRecentlyAdded, tvChipUnplayed, tvChipRecent, tvChipFavs, tvChipPlaylist;
+    private TextView tvChipContinue, tvChipRecentlyAdded, tvChipUnplayed, tvChipRecent, tvChipFavs, tvChipPlaylist, tvResumeTitle;
     private ImageView btnBackMain, ivBrandLogo, btnViewToggle, btnFilter, ivNavVideo, ivNavSettings;
     private SearchView searchView;
     private ProgressBar scanProgressBar, pullRefreshSpinner;
@@ -183,6 +183,7 @@ public class MainActivity extends AppCompatActivity {
         btnFilter = findViewById(R.id.btnFilter);
         btnViewToggle = findViewById(R.id.btnViewToggle);
         fabResumePill = findViewById(R.id.fabResumePill);
+        tvResumeTitle = findViewById(R.id.tvResumeTitle);
         ivNavVideo = findViewById(R.id.ivNavVideo);
         ivNavSettings = findViewById(R.id.ivNavSettings);
         tvNavVideo = findViewById(R.id.tvNavVideo);
@@ -570,9 +571,9 @@ public class MainActivity extends AppCompatActivity {
         fabResumePill.setBackground(fabBg);
         scanProgressBar.setIndeterminateTintList(ColorStateList.valueOf(accent));
         multiSelectBar.setBackgroundColor(accentSoft);
-        ((TextView) findViewById(R.id.btnBatchFav)).setTextColor(0xFF70E0E8);
-        ((TextView) findViewById(R.id.btnBatchPlaylist)).setTextColor(0xFF70E0E8);
-        ((TextView) findViewById(R.id.btnBatchVault)).setTextColor(0xFF70E0E8);
+        ((TextView) findViewById(R.id.btnBatchFav)).setTextColor(0xFF4F8DF7);
+        ((TextView) findViewById(R.id.btnBatchPlaylist)).setTextColor(0xFF78A9FF);
+        ((TextView) findViewById(R.id.btnBatchVault)).setTextColor(0xFF78A9FF);
         ImageView tabVaultIcon = findViewById(R.id.ivTabVaultIcon);
         ImageView tabSettingsIcon = findViewById(R.id.ivTabSettingsIcon);
         if (tabVaultIcon != null) tabVaultIcon.setImageTintList(ColorStateList.valueOf(0xFFB8CBD8));
@@ -592,7 +593,7 @@ public class MainActivity extends AppCompatActivity {
             ivNavSettings.setImageTintList(ColorStateList.valueOf(0xFF9AABBA));
         } else {
             ivNavSettings.setBackground(pillBg);
-            ivNavSettings.setImageTintList(ColorStateList.valueOf(0xFF70E0E8));
+            ivNavSettings.setImageTintList(ColorStateList.valueOf(0xFF78A9FF));
             ivNavVideo.setBackground(null);
             ivNavVideo.setImageResource(R.drawable.ic_nav_media_inactive);
             ivNavVideo.setImageTintList(null);
@@ -990,7 +991,7 @@ public class MainActivity extends AppCompatActivity {
     private void styleTopTitle(boolean isBrandHome) {
         if (isBrandHome) {
             tvTopTitle.setTypeface(brandTypeface, Typeface.BOLD);
-            tvTopTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 21f);
+            tvTopTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 25f);
             tvTopTitle.setLetterSpacing(0.01f);
         } else {
             tvTopTitle.setTypeface(regularTitleTypeface, Typeface.NORMAL);
@@ -1001,11 +1002,11 @@ public class MainActivity extends AppCompatActivity {
 
     private void applyTwoToneBrandTitle() {
         String full = getString(R.string.app_name);
-        int split = full.equalsIgnoreCase("SwiftPlayer") ? 5 : full.indexOf(' ');
+        int split = full.regionMatches(true, 0, "SUII", 0, 4) ? 4 : full.indexOf(' ');
         if (split > 0 && split < full.length() - 1) {
             android.text.SpannableString ss = new android.text.SpannableString(full);
             ss.setSpan(new android.text.style.ForegroundColorSpan(0xFFF1F3F7), 0, split, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            ss.setSpan(new android.text.style.ForegroundColorSpan(0xFF20B8C9), split, full.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            ss.setSpan(new android.text.style.ForegroundColorSpan(0xFF4F8DF7), split, full.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             tvTopTitle.setText(ss);
         } else {
             tvTopTitle.setText(full);
@@ -1796,6 +1797,10 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
         VideoItem target = prefs.resolveResumeTarget(openFolder, allVideos);
+        if (target != null && tvResumeTitle != null) {
+            String title = target.title == null || target.title.trim().isEmpty() ? prefs.getLastTitle() : target.title;
+            tvResumeTitle.setText(title == null ? "Resume" : title);
+        }
         fabResumePill.setVisibility(target != null ? View.VISIBLE : View.GONE);
     }
 
