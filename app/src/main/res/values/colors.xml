@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="nexa_bg">#0B111A</color>
-    <color name="nexa_bar">#121318</color>
+    <color name="nexa_bar">#101923</color>
     <color name="nexa_surface">#151F2B</color>
     <color name="nexa_surface_alt">#1A2937</color>
     <color name="nexa_surface_elevated">#202F3D</color>
-    <color name="nexa_badge_bg">#222633</color>
+    <color name="nexa_badge_bg">#203746</color>
     <color name="nexa_divider">#263442</color>
     <color name="nexa_border">#304252</color>
     <color name="nexa_blue">#20B8C9</color>
