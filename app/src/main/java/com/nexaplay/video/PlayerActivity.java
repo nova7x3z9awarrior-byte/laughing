@@ -258,8 +258,8 @@ public class PlayerActivity extends AppCompatActivity implements PlayerDialogsHe
         }
 
         int ac = prefs.getAccentColor();
-        tvFastBadge.setTextColor(0xFF65A3FF);
-        tvAbBadge.setTextColor(0xFF65A3FF);
+        tvFastBadge.setTextColor(0xFF70E0E8);
+        tvAbBadge.setTextColor(0xFF70E0E8);
         seekBar.setProgressTintList(ColorStateList.valueOf(ac));
         seekBar.setThumbTintList(ColorStateList.valueOf(ac));
 
@@ -1138,7 +1138,7 @@ public class PlayerActivity extends AppCompatActivity implements PlayerDialogsHe
             waitBox.addView(pb, new LinearLayout.LayoutParams(UiHelper.dp(this, 28), UiHelper.dp(this, 28)));
             TextView msg = new TextView(this);
             msg.setText("Preparing private video...");
-            msg.setTextColor(0xFFF1F2F6);
+            msg.setTextColor(0xFFF4F7FA);
             msg.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
             msg.setPadding(UiHelper.dp(this, 16), 0, 0, 0);
             waitBox.addView(msg);
@@ -2110,7 +2110,7 @@ public class PlayerActivity extends AppCompatActivity implements PlayerDialogsHe
                 textCol.setOrientation(LinearLayout.VERTICAL);
                 TextView title = new TextView(this);
                 title.setText(vi.title != null ? vi.title : "Video");
-                title.setTextColor(active ? Color.WHITE : 0xFFF1F2F6);
+                title.setTextColor(active ? Color.WHITE : 0xFFF4F7FA);
                 title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
                 title.setTypeface(active ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
                 title.setMaxLines(1);
@@ -2119,14 +2119,14 @@ public class PlayerActivity extends AppCompatActivity implements PlayerDialogsHe
                 if (vi.duration > 0) {
                     TextView dur = new TextView(this);
                     dur.setText(fmt(vi.duration));
-                    dur.setTextColor(active ? 0xFFF1F2F6 : 0xFFA1A3AD);
+                    dur.setTextColor(active ? 0xFFF4F7FA : 0xFFA8B6C5);
                     dur.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
                     textCol.addView(dur);
                 }
                 row.addView(textCol, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
                 if (PlaylistHolder.currentList.size() > 1) {
-                    TextView btnUp = makeQueueMiniBtn("▲", active ? Color.WHITE : 0xFFA1A3AD);
+                    TextView btnUp = makeQueueMiniBtn("▲", active ? Color.WHITE : 0xFFA8B6C5);
                     btnUp.setEnabled(i > 0);
                     btnUp.setAlpha(i > 0 ? 1f : 0.3f);
                     btnUp.setOnClickListener(v -> {
@@ -2134,7 +2134,7 @@ public class PlayerActivity extends AppCompatActivity implements PlayerDialogsHe
                     });
                     row.addView(btnUp);
 
-                    TextView btnDown = makeQueueMiniBtn("▼", active ? Color.WHITE : 0xFFA1A3AD);
+                    TextView btnDown = makeQueueMiniBtn("▼", active ? Color.WHITE : 0xFFA8B6C5);
                     btnDown.setEnabled(i < PlaylistHolder.currentList.size() - 1);
                     btnDown.setAlpha(i < PlaylistHolder.currentList.size() - 1 ? 1f : 0.3f);
                     btnDown.setOnClickListener(v -> {
@@ -2235,7 +2235,7 @@ public class PlayerActivity extends AppCompatActivity implements PlayerDialogsHe
         String[] decLabels = {"Auto", "HW", "HW+", "SW"};
 
         TextView tvSummary = root.findViewById(R.id.tvToolsSummary);
-        tvSummary.setTextColor(0xFF65A3FF);
+        tvSummary.setTextColor(0xFF70E0E8);
         tvSummary.setText(String.format(Locale.US, "%.2fx • %s", currentSpeed, decLabels[activeDecoder]));
 
         TextView[] decChips = {
@@ -2418,7 +2418,7 @@ public class PlayerActivity extends AppCompatActivity implements PlayerDialogsHe
     private CheckBox makeDialogCheck(String text, boolean checked, View.OnClickListener click) {
         CheckBox cb = new CheckBox(this);
         cb.setText(text);
-        cb.setTextColor(0xFFF1F2F6);
+        cb.setTextColor(0xFFF4F7FA);
         cb.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
         cb.setButtonTintList(ColorStateList.valueOf(prefs.getAccentColor()));
         cb.setChecked(checked);
@@ -2502,17 +2502,17 @@ public class PlayerActivity extends AppCompatActivity implements PlayerDialogsHe
         LinearLayout presetsRow = root.findViewById(R.id.speedPresetsRow);
         Switch swPitch = root.findViewById(R.id.swSpeedPitch);
 
-        tvVal.setTextColor(0xFF65A3FF);
+        tvVal.setTextColor(0xFF70E0E8);
         sb.setProgressTintList(ColorStateList.valueOf(accent));
 
         if (swPitch != null) {
             boolean pOn = prefs.isPitchPreserveSpeed();
             swPitch.setChecked(pOn);
             swPitch.setThumbTintList(ColorStateList.valueOf(pOn ? 0xFFFFFFFF : 0xFFE4E7EE));
-            swPitch.setTrackTintList(ColorStateList.valueOf(pOn ? 0xFF4D8FF5 : 0xFF2A2E3B));
+            swPitch.setTrackTintList(ColorStateList.valueOf(pOn ? 0xFF20B8C9 : 0xFF2A2E3B));
             swPitch.setOnCheckedChangeListener((b, chk) -> {
                 swPitch.setThumbTintList(ColorStateList.valueOf(chk ? 0xFFFFFFFF : 0xFFE4E7EE));
-                swPitch.setTrackTintList(ColorStateList.valueOf(chk ? 0xFF4D8FF5 : 0xFF2A2E3B));
+                swPitch.setTrackTintList(ColorStateList.valueOf(chk ? 0xFF20B8C9 : 0xFF2A2E3B));
                 prefs.raw().edit().putBoolean("pitch_preserve", chk).apply();
                 showHud(chk ? "Pitch Preservation: ON" : "Pitch Preservation: OFF");
             });
