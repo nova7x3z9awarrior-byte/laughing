@@ -562,7 +562,7 @@ public class PlayerActivity extends AppCompatActivity implements PlayerDialogsHe
         try {
             MediaMetadata md = new MediaMetadata.Builder()
                     .putString(MediaMetadata.METADATA_KEY_TITLE, item.title != null ? item.title : "Media")
-                    .putString(MediaMetadata.METADATA_KEY_ARTIST, item.folderName != null ? item.folderName : "Suii Player")
+                    .putString(MediaMetadata.METADATA_KEY_ARTIST, item.folderName != null ? item.folderName : "SwiftPlayer")
                     .putLong(MediaMetadata.METADATA_KEY_DURATION, Math.max(totalLen, item.duration))
                     .build();
             mediaSession.setMetadata(md);
