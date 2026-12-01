@@ -375,6 +375,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         return prefs.getHistoryEntries().mapNotNull { videoMap[it.videoKey] }
     }
 
+    fun getContinueWatchingVideos(): List<VideoItem> {
+        val videoMap = _uiState.value.allVideos.associateBy { it.stableKey }
+        return prefs.getHistoryEntries()
+            .asSequence()
+            .mapNotNull { videoMap[it.videoKey] }
+            .filter { video ->
+                val position = prefs.getPosition(video.stableKey)
+                position > 1000L &&
+                    !prefs.isCompleted(video.stableKey) &&
+                    (video.durationMs <= 0L || position < video.durationMs - 1000L)
+            }
+            .distinctBy { it.stableKey }
+            .toList()
+    }
+
     fun getFavoriteVideos(): List<VideoItem> {
         val favs = prefs.getFavorites()
         return sortVideos(_uiState.value.allVideos.filter { it.stableKey in favs }, prefs.settings.value.defaultVideoSort)

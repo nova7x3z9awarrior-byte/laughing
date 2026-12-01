@@ -667,6 +667,31 @@ fun HomeScreen(
                                 }
                             }
 
+                            HomeCategory.CONTINUE_WATCHING -> {
+                                val continuing = remember(uiState.allVideos, libraryVersion) {
+                                    viewModel.getContinueWatchingVideos()
+                                }
+                                PullToRefreshBox(
+                                    isRefreshing = uiState.isScanning,
+                                    onRefresh = viewModel::scanLibraryNow,
+                                    modifier = Modifier.fillMaxSize()
+                                ) {
+                                    VideoCollectionContent(
+                                        videos = continuing,
+                                        selectedKeys = uiState.selectedVideoKeys,
+                                        settings = settings,
+                                        prefs = prefs,
+                                        emptyIcon = Icons.Filled.PlayArrow,
+                                        emptyTitle = "Nothing to Continue",
+                                        emptySubtitle = "Videos with a saved, unfinished playback position will appear here.",
+                                        onPlay = { list, idx -> onPlayQueue(list, idx, false, null) },
+                                        onToggleSelect = viewModel::toggleVideoSelection,
+                                        onMore = { activeVideoMenu = it },
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                }
+                            }
+
                             HomeCategory.FAVORITES -> {
                                 val favs = remember(uiState.allVideos, settings.defaultVideoSort, libraryVersion) { viewModel.getFavoriteVideos() }
                                 PullToRefreshBox(
@@ -1064,11 +1089,12 @@ fun HomeScreen(
 
 private fun categoryIconFor(category: HomeCategory): ImageVector = when (category) {
     HomeCategory.RECENTLY_PLAYED -> Icons.Filled.History
-    HomeCategory.PRIVATE_VAULT -> Icons.Filled.Lock
     HomeCategory.FAVORITES -> Icons.Filled.Star
     HomeCategory.PLAYLISTS -> Icons.AutoMirrored.Filled.PlaylistPlay
-    HomeCategory.RECENTLY_ADDED -> Icons.Filled.FiberNew
+    HomeCategory.CONTINUE_WATCHING -> Icons.Filled.PlayArrow
     HomeCategory.UNPLAYED -> Icons.Filled.CheckCircle
+    HomeCategory.RECENTLY_ADDED -> Icons.Filled.FiberNew
+    HomeCategory.PRIVATE_VAULT -> Icons.Filled.Lock
 }
 
 @Composable

@@ -191,16 +191,26 @@ class NexaPlayerController(
 
     private fun initLibVlc() {
         val s = prefs.settings.value
+        // Match the reference player's LibVLC runtime configuration.
+        // Keep the reference cache/seek/decoder flags instead of the previous
+        // larger cache and non-reference codec options.
         val opts = arrayListOf(
             "--aout=android_audiotrack",
-            "--audio-time-stretch",
-            "--file-caching=1000",
-            "--avcodec-threads=0",
+            "--file-caching=200",
+            "--network-caching=600",
+            "--input-fast-seek",
+            "--avcodec-fast",
             "--no-stats",
             "--no-video-title-show",
-            "--freetype-fontsize=${s.subFontSize}",
-            "--subsdec-encoding=${s.subEncoding}"
+            "--subsdec-encoding=${s.subEncoding}",
+            "--freetype-fontsize=${s.subFontSize}"
         )
+        val preferredAudio = s.preferredAudioLanguage.trim()
+            .takeUnless { it.isEmpty() || it.equals("Auto", ignoreCase = true) }
+        if (preferredAudio != null) opts.add("--audio-language=$preferredAudio")
+        val preferredSubtitles = s.preferredSubLanguage.trim()
+            .takeUnless { it.isEmpty() || it.equals("Auto", ignoreCase = true) }
+        if (preferredSubtitles != null) opts.add("--sub-language=$preferredSubtitles")
         if (s.stereoDownmixMono) {
             opts.add("--stereo-mode=4")
         }

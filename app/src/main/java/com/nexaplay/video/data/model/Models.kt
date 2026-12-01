@@ -93,21 +93,23 @@ data class HistoryEntry(
 )
 
 enum class HomeCategory(val id: String, val label: String) {
-    RECENTLY_PLAYED("recently_played", "Recently Played"),
-    PRIVATE_VAULT("private_vault", "Private Vault"),
+    RECENTLY_PLAYED("recently_played", "Recent"),
     FAVORITES("favorites", "Favorites"),
     PLAYLISTS("playlists", "Playlists"),
-    RECENTLY_ADDED("recently_added", "Recently Added"),
-    UNPLAYED("unplayed", "Unplayed");
+    CONTINUE_WATCHING("continue_watching", "Continue"),
+    UNPLAYED("unplayed", "Unplayed"),
+    RECENTLY_ADDED("recently_added", "New"),
+    PRIVATE_VAULT("private_vault", "Private Vault");
 
     companion object {
         val DEFAULT_ORDER: List<HomeCategory> = listOf(
             RECENTLY_PLAYED,
-            PRIVATE_VAULT,
             FAVORITES,
             PLAYLISTS,
+            CONTINUE_WATCHING,
+            UNPLAYED,
             RECENTLY_ADDED,
-            UNPLAYED
+            PRIVATE_VAULT
         )
 
         fun fromId(id: String): HomeCategory? = entries.firstOrNull { it.id == id }
