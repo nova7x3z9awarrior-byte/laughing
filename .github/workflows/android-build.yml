@@ -37,8 +37,7 @@ jobs:
       - name: Install Android 17 preview SDK
         shell: bash
         run: |
-          yes | sdkmanager --channel=3 "platforms;android-37.0" "build-tools;37.0.0"
-          yes | sdkmanager --licenses
+          sdkmanager --channel=3 "platforms;android-37.0" "build-tools;37.0.0"
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT}}"
           test -d "$SDK_ROOT/platforms/android-37.0"
           if [ ! -e "$SDK_ROOT/platforms/android-37" ]; then
