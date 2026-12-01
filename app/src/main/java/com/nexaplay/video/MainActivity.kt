@@ -131,6 +131,7 @@ class MainActivity : ComponentActivity() {
                                     title = item.title,
                                     subtitle = item.width.toString() + " × " + item.height + "  •  " + formatBytes(item.sizeBytes),
                                     durationMs = item.durationMs,
+                                    thumbnailUri = item.uri,
                                     onClick = { openPlayer(videos, index) }
                                 )
                             }

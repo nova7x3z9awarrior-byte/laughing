@@ -1,13 +1,19 @@
 package com.nexaplay.video
 
+import android.Manifest
+import android.content.ContentUris
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.provider.MediaStore
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.OutlinedTextField
@@ -29,12 +36,17 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import com.nexaplay.video.data.VaultManager
 import com.nexaplay.video.data.VaultVideo
+import com.nexaplay.video.data.VideoItem
+import com.nexaplay.video.ui.NexaBlue
 import com.nexaplay.video.ui.NexaMuted
 import com.nexaplay.video.ui.NexaPage
 import com.nexaplay.video.ui.NexaText
@@ -50,39 +62,54 @@ class VaultActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val vault = VaultManager(this)
         setContent {
+            val context = LocalContext.current
             var pin by remember { mutableStateOf("") }
             var confirmPin by remember { mutableStateOf("") }
             var unlocked by remember { mutableStateOf(false) }
+            var selecting by remember { mutableStateOf(false) }
             var error by remember { mutableStateOf<String?>(null) }
             var videos by remember { mutableStateOf<List<VaultVideo>>(emptyList()) }
+            var availableVideos by remember { mutableStateOf<List<VideoItem>>(emptyList()) }
+            var selectedUris by remember { mutableStateOf<Set<String>>(emptySet()) }
+            var hasVideoPermission by remember { mutableStateOf(false) }
             var busy by remember { mutableStateOf(false) }
             var message by remember { mutableStateOf<String?>(null) }
             val scope = rememberCoroutineScope()
             val isFirstSetup = !vault.hasPin()
+            val permission = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_VIDEO
+                else Manifest.permission.READ_EXTERNAL_STORAGE
 
-            val importLauncher = rememberLauncherForActivityResult(
-                ActivityResultContracts.OpenMultipleDocuments()
-            ) { uris: List<Uri> ->
-                if (uris.isNotEmpty()) {
-                    scope.launch {
-                        busy = true
-                        message = "Encrypting selected videos…"
-                        val result = withContext(Dispatchers.IO) {
-                            uris.mapNotNull { uri ->
-                                runCatching { vault.importVideo(uri, displayName(uri)) }.getOrNull()
-                            }
-                        }
-                        videos = withContext(Dispatchers.IO) { vault.list() }
-                        busy = false
-                        message = if (result.isNotEmpty()) "${result.size} video(s) securely imported." else "Import failed. Please try again."
-                    }
+            val permissionLauncher = rememberLauncherForActivityResult(
+                ActivityResultContracts.RequestPermission()
+            ) { granted ->
+                hasVideoPermission = granted
+                if (granted && selecting) {
+                    scope.launch { availableVideos = withContext(Dispatchers.IO) { scanVideos() } }
+                } else if (!granted) {
+                    message = "Video access is needed to choose videos for your Vault."
                 }
             }
 
             LaunchedEffect(unlocked) {
                 if (unlocked) videos = withContext(Dispatchers.IO) { vault.list() }
             }
-            BackHandler { finish() }
+            LaunchedEffect(unlocked, selecting) {
+                if (unlocked && selecting) {
+                    hasVideoPermission = ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
+                    if (hasVideoPermission) {
+                        availableVideos = withContext(Dispatchers.IO) { scanVideos() }
+                    } else {
+                        permissionLauncher.launch(permission)
+                    }
+                }
+            }
+
+            BackHandler {
+                if (selecting) {
+                    selecting = false
+                    selectedUris = emptySet()
+                } else finish()
+            }
 
             NexaPage {
                 Column(
@@ -90,9 +117,14 @@ class VaultActivity : ComponentActivity() {
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        SolidAction("‹  Home", onClick = { finish() })
+                        SolidAction(if (selecting) "‹  Vault" else "‹  Home", onClick = {
+                            if (selecting) {
+                                selecting = false
+                                selectedUris = emptySet()
+                            } else finish()
+                        })
                         Spacer(Modifier.weight(1f))
-                        Text("PRIVATE VAULT", color = NexaText, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                        Text(if (selecting) "IMPORT VIDEOS" else "PRIVATE VAULT", color = NexaText, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
                     }
 
                     if (!unlocked) {
@@ -103,7 +135,7 @@ class VaultActivity : ComponentActivity() {
                         ) {
                             Text("◈", color = NexaText, fontSize = 48.sp)
                             Text(if (isFirstSetup) "Create your Vault PIN" else "Unlock your Vault", color = NexaText, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-                            Text("Your videos are encrypted on this device.", color = NexaMuted, modifier = Modifier.padding(top = 8.dp, bottom = 22.dp))
+                            Text("Your videos and their names are encrypted on this device.", color = NexaMuted, modifier = Modifier.padding(top = 8.dp, bottom = 22.dp))
                             OutlinedTextField(
                                 value = pin,
                                 onValueChange = { pin = it.filter(Char::isDigit).take(12); error = null },
@@ -136,11 +168,80 @@ class VaultActivity : ComponentActivity() {
                                 } catch (t: Throwable) { error = t.message ?: "Unable to unlock Vault." }
                             }, modifier = Modifier.padding(top = 18.dp))
                         }
+                    } else if (selecting) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Image(painterResource(R.mipmap.ic_launcher), contentDescription = "Nexa logo", modifier = Modifier.height(42.dp))
+                            Column {
+                                Text("NEXA", color = NexaText, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp)
+                                Text("SELECT VIDEOS FOR YOUR VAULT", color = NexaMuted, fontSize = 9.sp, letterSpacing = 1.sp)
+                            }
+                        }
+                        SectionHeading("Choose videos", "Select one or more videos to encrypt")
+                        if (!hasVideoPermission) {
+                            Column(Modifier.fillMaxWidth().weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                                Text(message ?: "Allow access to your video library.", color = NexaMuted)
+                                SolidAction("Grant video access", onClick = { permissionLauncher.launch(permission) }, modifier = Modifier.padding(top = 12.dp))
+                            }
+                        } else if (availableVideos.isEmpty()) {
+                            Column(Modifier.fillMaxWidth().weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                                Text("No videos found", color = NexaText, fontWeight = FontWeight.SemiBold)
+                                Text("Your device video library is empty.", color = NexaMuted, modifier = Modifier.padding(top = 8.dp))
+                            }
+                        } else {
+                            LazyColumn(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                items(availableVideos, key = { it.id }) { item ->
+                                    val selected = item.uri.toString() in selectedUris
+                                    VideoRow(
+                                        title = item.title,
+                                        subtitle = item.width.toString() + " × " + item.height + "  •  " + formatBytes(item.sizeBytes),
+                                        durationMs = item.durationMs,
+                                        thumbnailUri = item.uri,
+                                        onClick = {
+                                            selectedUris = if (selected) selectedUris - item.uri.toString()
+                                                else selectedUris + item.uri.toString()
+                                        },
+                                        trailing = {
+                                            Text(if (selected) "✓" else "○", color = if (selected) NexaBlue else NexaMuted, fontSize = 22.sp, modifier = Modifier.padding(8.dp))
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                        SolidAction(
+                            "Encrypt selected (" + selectedUris.size + ")",
+                            onClick = {
+                                if (selectedUris.isNotEmpty() && !busy) {
+                                    val chosen = availableVideos.filter { it.uri.toString() in selectedUris }
+                                    scope.launch {
+                                        busy = true
+                                        message = "Encrypting selected videos…"
+                                        val imported = withContext(Dispatchers.IO) {
+                                            chosen.mapNotNull { item ->
+                                                runCatching { vault.importVideo(item.uri, item.title) }.getOrNull()
+                                            }
+                                        }
+                                        videos = withContext(Dispatchers.IO) { vault.list() }
+                                        busy = false
+                                        selecting = false
+                                        selectedUris = emptySet()
+                                        message = imported.size.toString() + " video(s) securely imported."
+                                    }
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        if (busy) Text(message ?: "Encrypting…", color = NexaMuted)
                     } else {
-                        SectionHeading("Your private videos", "${videos.size} encrypted items")
-                        SolidAction("＋  Import videos", onClick = { importLauncher.launch(arrayOf("video/*")) }, modifier = Modifier.fillMaxWidth())
-                        if (busy) Text(message ?: "Working…", color = NexaMuted)
-                        else message?.let { Text(it, color = NexaMuted, fontSize = 12.sp) }
+                        SectionHeading("Your private videos", videos.size.toString() + " encrypted items")
+                        SolidAction("＋  Import videos", onClick = {
+                            message = null
+                            selectedUris = emptySet()
+                            selecting = true
+                        }, modifier = Modifier.fillMaxWidth())
+                        if (message != null) Text(message!!, color = NexaMuted, fontSize = 12.sp)
                         if (videos.isEmpty()) {
                             Column(Modifier.fillMaxWidth().weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                                 Text("Your Vault is empty", color = NexaText, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
@@ -187,15 +288,43 @@ class VaultActivity : ComponentActivity() {
         }
     }
 
-    private fun displayName(uri: Uri): String {
-        val projection = arrayOf(android.provider.OpenableColumns.DISPLAY_NAME)
-        contentResolver.query(uri, projection, null, null, null)?.use { cursor ->
-            if (cursor.moveToFirst()) {
-                val index = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
-                if (index >= 0) return cursor.getString(index) ?: "Video"
+    private fun scanVideos(): List<VideoItem> {
+        val result = mutableListOf<VideoItem>()
+        val projection = arrayOf(
+            MediaStore.Video.Media._ID,
+            MediaStore.Video.Media.DISPLAY_NAME,
+            MediaStore.Video.Media.DURATION,
+            MediaStore.Video.Media.SIZE,
+            MediaStore.Video.Media.WIDTH,
+            MediaStore.Video.Media.HEIGHT
+        )
+        contentResolver.query(
+            MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+            projection,
+            null,
+            null,
+            MediaStore.Video.Media.DATE_ADDED + " DESC"
+        )?.use { cursor ->
+            val idCol = cursor.getColumnIndexOrThrow(MediaStore.Video.Media._ID)
+            val nameCol = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.DISPLAY_NAME)
+            val durationCol = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.DURATION)
+            val sizeCol = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.SIZE)
+            val widthCol = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.WIDTH)
+            val heightCol = cursor.getColumnIndexOrThrow(MediaStore.Video.Media.HEIGHT)
+            while (cursor.moveToNext()) {
+                val id = cursor.getLong(idCol)
+                result += VideoItem(
+                    id = id,
+                    title = cursor.getString(nameCol) ?: "Video",
+                    uri = ContentUris.withAppendedId(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, id),
+                    durationMs = cursor.getLong(durationCol),
+                    sizeBytes = cursor.getLong(sizeCol),
+                    width = cursor.getInt(widthCol),
+                    height = cursor.getInt(heightCol)
+                )
             }
         }
-        return uri.lastPathSegment ?: "Video"
+        return result
     }
 
     private fun formatBytes(bytes: Long): String = when {

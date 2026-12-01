@@ -32,12 +32,12 @@ class VaultManager(context: Context) {
 
     fun setPin(pin: String) {
         require(pin.length in 4..12 && pin.all(Char::isDigit)) { "PIN must contain 4–12 digits." }
+        key()
         val salt = ByteArray(16).also(SecureRandom()::nextBytes)
         prefs.edit()
             .putString("pin_salt", Base64.encodeToString(salt, Base64.NO_WRAP))
             .putString("pin_hash", hashPin(pin, salt))
             .apply()
-        key()
     }
 
     fun verifyPin(pin: String): Boolean {
@@ -76,13 +76,42 @@ class VaultManager(context: Context) {
         return generator.generateKey()
     }
 
+    private fun writeEncryptedText(file: File, text: String) {
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.ENCRYPT_MODE, key())
+        FileOutputStream(file).use { output ->
+            output.write(cipher.iv.size)
+            output.write(cipher.iv)
+            CipherOutputStream(output, cipher).use { encrypted ->
+                encrypted.write(text.toByteArray(Charsets.UTF_8))
+            }
+        }
+    }
+
+    private fun readEncryptedText(file: File): String {
+        FileInputStream(file).use { input ->
+            val ivLength = input.read()
+            require(ivLength in 12..16) { "Invalid encrypted Vault metadata." }
+            val iv = ByteArray(ivLength)
+            var offset = 0
+            while (offset < iv.size) {
+                val count = input.read(iv, offset, iv.size - offset)
+                if (count < 0) throw IllegalStateException("Vault metadata is incomplete.")
+                offset += count
+            }
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, iv))
+            return CipherInputStream(input, cipher).use { it.readBytes().toString(Charsets.UTF_8) }
+        }
+    }
+
     fun list(): List<VaultVideo> = directory.listFiles()
         ?.filter { it.extension == "nvx" }
         ?.mapNotNull { file ->
             runCatching {
-                val meta = File(directory, file.nameWithoutExtension + ".json")
-                val json = JSONObject(meta.readText())
-                VaultVideo(file.nameWithoutExtension, json.getString("title"), file, file.length())
+                val id = file.nameWithoutExtension
+                val title = readEncryptedText(File(directory, id + ".nvm"))
+                VaultVideo(id, title, file, file.length())
             }.getOrNull()
         }
         ?.sortedBy { it.title.lowercase() }
@@ -93,6 +122,7 @@ class VaultManager(context: Context) {
             ?: throw IllegalStateException("Unable to read the selected video.")
         val id = java.util.UUID.randomUUID().toString()
         val output = File(directory, id + ".nvx")
+        val metadata = File(directory, id + ".nvm")
         try {
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")
             cipher.init(Cipher.ENCRYPT_MODE, key())
@@ -103,13 +133,12 @@ class VaultManager(context: Context) {
                     input.use { source -> source.copyTo(encrypted, DEFAULT_BUFFER_SIZE * 8) }
                 }
             }
-            File(directory, id + ".json").writeText(
-                JSONObject().put("title", title.ifBlank { "Video" }).toString()
-            )
-            return VaultVideo(id, title, output, output.length())
+            val safeTitle = title.ifBlank { "Video" }
+            writeEncryptedText(metadata, safeTitle)
+            return VaultVideo(id, safeTitle, output, output.length())
         } catch (error: Throwable) {
             output.delete()
-            File(directory, id + ".json").delete()
+            metadata.delete()
             throw error
         } finally {
             runCatching { input.close() }
@@ -117,29 +146,36 @@ class VaultManager(context: Context) {
     }
 
     fun decryptToCache(video: VaultVideo): File {
-        val target = File(app.cacheDir, "vault_" + video.id + ".mp4")
-        FileInputStream(video.encryptedFile).use { source ->
-            val ivLength = source.read()
-            require(ivLength in 12..16) { "Invalid vault file." }
-            val iv = ByteArray(ivLength)
-            var offset = 0
-            while (offset < iv.size) {
-                val read = source.read(iv, offset, iv.size - offset)
-                if (read < 0) throw IllegalStateException("Vault file is incomplete.")
-                offset += read
+        val extension = video.title.substringAfterLast('.', "mp4")
+            .lowercase().filter { it.isLetterOrDigit() }.take(8).ifBlank { "mp4" }
+        val target = File(app.cacheDir, "vault_" + video.id + "." + extension)
+        try {
+            FileInputStream(video.encryptedFile).use { source ->
+                val ivLength = source.read()
+                require(ivLength in 12..16) { "Invalid Vault video." }
+                val iv = ByteArray(ivLength)
+                var offset = 0
+                while (offset < iv.size) {
+                    val count = source.read(iv, offset, iv.size - offset)
+                    if (count < 0) throw IllegalStateException("Vault video is incomplete.")
+                    offset += count
+                }
+                val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+                cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, iv))
+                CipherInputStream(source, cipher).use { decrypted ->
+                    FileOutputStream(target).use { output -> decrypted.copyTo(output, DEFAULT_BUFFER_SIZE * 8) }
+                }
             }
-            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-            cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, iv))
-            CipherInputStream(source, cipher).use { decrypted ->
-                FileOutputStream(target).use { output -> decrypted.copyTo(output, DEFAULT_BUFFER_SIZE * 8) }
-            }
+            return target
+        } catch (error: Throwable) {
+            target.delete()
+            throw error
         }
-        return target
     }
 
     fun delete(video: VaultVideo) {
         video.encryptedFile.delete()
-        File(directory, video.id + ".json").delete()
+        File(directory, video.id + ".nvm").delete()
     }
 
     companion object { private const val KEY_ALIAS = "nexa_private_vault_aes_gcm" }
