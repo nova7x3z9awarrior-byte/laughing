@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -103,7 +104,15 @@ fun SolidAction(label: String, onClick: () -> Unit, modifier: Modifier = Modifie
 
 @Composable
 fun NexaPage(content: @Composable () -> Unit) {
-    MaterialTheme {
+    val colors = darkColorScheme(
+        primary = NexaBlue,
+        secondary = Color(0xFF75A9FF),
+        background = NexaBackground,
+        surface = NexaSurface,
+        onBackground = NexaText,
+        onSurface = NexaText
+    )
+    MaterialTheme(colorScheme = colors) {
         Surface(color = NexaBackground) { content() }
     }
 }
