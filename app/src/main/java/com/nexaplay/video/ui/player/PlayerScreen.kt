@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -498,22 +499,13 @@ fun PlayerScreen(
         }
 
         if (seekHudText != null && !isInPip) {
-            seekHudText?.let { (target, delta) ->
-                Surface(
-                    color = Color.Black.copy(alpha = 0.72f),
-                    shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(1.dp, seekColor.copy(alpha = 0.6f)),
-                    modifier = Modifier.align(Alignment.Center)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(target, style = MaterialTheme.typography.titleLarge, color = Color.White)
-                        Text(delta, style = MaterialTheme.typography.labelLarge, color = seekColor)
-                    }
-                }
-            }
+            Text(
+                text = seekHudText?.first.orEmpty(),
+                style = MaterialTheme.typography.headlineMedium,
+                color = Color.White,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.align(Alignment.Center)
+            )
         }
 
         if (doubleTapHudText != null && !isInPip) {
@@ -572,7 +564,7 @@ fun PlayerScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .windowInsetsPadding(WindowInsets.navigationBars)
                     .padding(horizontal = 14.dp, vertical = verticalPadDp),
                 contentAlignment = Alignment.BottomCenter
             ) {
@@ -629,7 +621,7 @@ fun PlayerScreen(
                                 listOf(Color.Black.copy(alpha = panelAlpha), Color.Transparent)
                             )
                         )
-                        .windowInsetsPadding(WindowInsets.safeDrawing)
+                        .windowInsetsPadding(WindowInsets.statusBars)
                 ) {
                     Row(
                         modifier = Modifier
@@ -689,10 +681,10 @@ fun PlayerScreen(
                     val pinnedActions = remember(playerTheme.pinnedStripActions, playerTheme.pinnedStripCount) {
                         val mapped = playerTheme.pinnedStripActions.mapNotNull { PlayerStripAction.fromId(it) }.distinct()
                         val base = if (mapped.isNotEmpty()) mapped else PlayerStripAction.DEFAULT_PINNED.mapNotNull { PlayerStripAction.fromId(it) }
-                        base.take(playerTheme.pinnedStripCount.coerceIn(3, 4))
+                        base.filterNot { it == PlayerStripAction.MUTE }.take(playerTheme.pinnedStripCount.coerceIn(3, 4))
                     }
                     val allStripActions = remember(pinnedActions) {
-                        (pinnedActions + PlayerStripAction.entries.filter { it !in pinnedActions })
+                        pinnedActions + PlayerStripAction.entries.filter { it !in pinnedActions && it != PlayerStripAction.MUTE }
                     }
                     val visibleStripActions = if (stripExpanded) allStripActions else pinnedActions
 
@@ -738,7 +730,7 @@ fun PlayerScreen(
                                         PlayerStripAction.EQUALIZER -> activePanel = ActivePlayerPanel.EQUALIZER
                                         PlayerStripAction.BG_PLAY -> controller.toggleBackgroundPlay()
                                         PlayerStripAction.DECODER -> activePanel = ActivePlayerPanel.DECODER
-                                        PlayerStripAction.MUTE -> controller.setMuted(!state.isMuted)
+                                    PlayerStripAction.MUTE -> Unit // Removed from the visible player toolbar.
                                     }
                                 }
                             )
@@ -776,7 +768,7 @@ fun PlayerScreen(
                                 listOf(Color.Transparent, Color.Black.copy(alpha = panelAlpha))
                             )
                         )
-                        .windowInsetsPadding(WindowInsets.safeDrawing)
+                        .windowInsetsPadding(WindowInsets.navigationBars)
                         .padding(horizontal = 14.dp, vertical = bottomVPadDp)
                 ) {
                     val dispPos = if (isScrubbing) scrubMs else state.positionMs
@@ -801,9 +793,10 @@ fun PlayerScreen(
                                 value = dispPos.toFloat().coerceIn(0f, dur.toFloat()),
                                 valueRange = 0f..dur.toFloat(),
                                 onValueChange = {
+                                    // Keep scrubbing responsive by updating only the local preview.
+                                    // Dispatch a single decoder seek when the user releases the thumb.
                                     isScrubbing = true
                                     scrubMs = it.toLong()
-                                    controller.seekScrubTo(scrubMs)
                                 },
                                 onValueChangeFinished = {
                                     controller.seekCoordinator.requestSeekImmediate(scrubMs, dur, fast = false)
@@ -966,7 +959,7 @@ fun PlayerScreen(
                             Modifier
                         } else {
                             Modifier
-                                .windowInsetsPadding(WindowInsets.safeDrawing)
+                                .windowInsetsPadding(WindowInsets.statusBars)
                                 .padding(horizontal = 14.dp, vertical = 14.dp)
                         }
                     )
@@ -1104,64 +1097,47 @@ private fun StripActionCircle(
         PlayerStripAction.SUBTITLES -> state.selectedSubtitleTrackId >= 0
         PlayerStripAction.EQUALIZER -> state.eqPresetIndex != 0
         PlayerStripAction.BG_PLAY -> state.isBackgroundPlay
-        PlayerStripAction.DECODER -> false
-        PlayerStripAction.MUTE -> state.isMuted
+        PlayerStripAction.DECODER, PlayerStripAction.MUTE -> false
     }
     val tint = if (active) accentColor else iconColor
-    val contentDesc = when (action) {
-        PlayerStripAction.SPEED -> "Playback speed ${state.speed}x"
-        PlayerStripAction.DECODER -> "Decoder ${state.decoderMode.label}"
-        PlayerStripAction.MUTE -> if (state.isMuted) "Unmute" else "Mute"
+    val title = when (action) {
+        PlayerStripAction.SPEED -> "${state.speed}x"
+        PlayerStripAction.DECODER -> state.decoderMode.label
         else -> action.label
+    }
+    val icon: ImageVector? = when (action) {
+        PlayerStripAction.SUBTITLES -> Icons.Filled.Subtitles
+        PlayerStripAction.EQUALIZER -> Icons.Filled.GraphicEq
+        PlayerStripAction.BG_PLAY -> Icons.Filled.Headphones
+        PlayerStripAction.MUTE -> Icons.AutoMirrored.Filled.VolumeUp
+        else -> null
     }
 
     Surface(
-        color = if (active) accentColor.copy(alpha = 0.26f) else Color.Black.copy(alpha = 0.54f),
-        shape = CircleShape,
-        border = BorderStroke(1.dp, if (active) accentColor else Color.White.copy(alpha = 0.18f)),
+        color = if (active) accentColor.copy(alpha = 0.22f) else Color.Black.copy(alpha = 0.58f),
+        shape = RoundedCornerShape(11.dp),
+        border = BorderStroke(1.dp, if (active) accentColor.copy(alpha = 0.85f) else Color.White.copy(alpha = 0.14f)),
         modifier = Modifier
-            .size(42.dp)
-            .clip(CircleShape)
+            .height(40.dp)
+            .clip(RoundedCornerShape(11.dp))
             .testTag("player_strip_${action.id.lowercase()}")
             .clickable { onTrigger(action) }
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            when (action) {
-                PlayerStripAction.SPEED -> {
-                    val spdLabel = if (state.speed % 1f == 0f) "${state.speed.toInt()}X" else "${state.speed}X"
-                    Text(
-                        text = spdLabel,
-                        color = tint,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1
-                    )
-                }
-                PlayerStripAction.DECODER -> {
-                    val decLabel = when (state.decoderMode) {
-                        DecoderMode.HARDWARE -> "HW"
-                        DecoderMode.HARDWARE_PLUS -> "HW+"
-                        DecoderMode.SOFTWARE -> "SW"
-                        DecoderMode.AUTO -> "AUTO"
-                    }
-                    Text(
-                        text = decLabel,
-                        color = tint,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1
-                    )
-                }
-                PlayerStripAction.SUBTITLES -> Icon(Icons.Filled.Subtitles, contentDescription = contentDesc, tint = tint, modifier = Modifier.size(20.dp))
-                PlayerStripAction.EQUALIZER -> Icon(Icons.Filled.GraphicEq, contentDescription = contentDesc, tint = tint, modifier = Modifier.size(20.dp))
-                PlayerStripAction.BG_PLAY -> Icon(Icons.Filled.Headphones, contentDescription = contentDesc, tint = tint, modifier = Modifier.size(20.dp))
-                PlayerStripAction.MUTE -> Icon(
-                    if (state.isMuted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
-                    contentDescription = contentDesc,
-                    tint = tint,
-                    modifier = Modifier.size(20.dp)
-                )
+        Row(
+            modifier = Modifier.padding(horizontal = 11.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(7.dp)
+        ) {
+            if (icon != null) {
+                Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(17.dp))
             }
+            Text(
+                text = title,
+                color = tint,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1
+            )
         }
     }
 }
