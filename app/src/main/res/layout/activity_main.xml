@@ -9,8 +9,8 @@
     <LinearLayout
         android:id="@+id/topBar"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:background="@color/nexa_bg"
+        android:layout_height="62dp"
+        android:background="@color/nexa_bar"
         android:elevation="2dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -47,7 +47,7 @@
             android:maxLines="1"
             android:text="@string/app_name"
             android:textColor="@color/nexa_text_primary"
-            android:textSize="20sp"
+            android:textSize="21sp"
             android:textStyle="bold" />
 
         <ImageView
@@ -98,7 +98,7 @@
                 <HorizontalScrollView
                     android:id="@+id/chipBar"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
+                    android:layout_height="52dp"
                     android:overScrollMode="never"
                     android:scrollbars="none">
 
@@ -112,7 +112,7 @@
                         <LinearLayout
                             android:id="@+id/chipRecent"
                             android:layout_width="wrap_content"
-                            android:layout_height="35dp"
+                            android:layout_height="37dp"
                             android:layout_marginEnd="8dp"
                             android:background="@drawable/bg_chip_pill"
                             android:gravity="center_vertical"
@@ -294,7 +294,7 @@
                 <LinearLayout
                     android:id="@+id/subFilterBar"
                     android:layout_width="match_parent"
-                    android:layout_height="44dp"
+                    android:layout_height="48dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:paddingStart="16dp"
@@ -696,7 +696,7 @@
     <LinearLayout
         android:id="@+id/bottomBar"
         android:layout_width="match_parent"
-        android:layout_height="60dp"
+        android:layout_height="66dp"
         android:layout_alignParentBottom="true"
         android:background="@color/nexa_bar"
         android:orientation="horizontal">
