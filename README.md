@@ -11,7 +11,7 @@ A focused Android video player built with Kotlin, Jetpack Compose and LibVLC. De
 - Vault imports are encrypted on-device and decrypted to a temporary cache file only for playback.
 
 ## Build
-Use JDK 21 and Gradle 9.9.3 with Android SDK Platform 36.1.
+Use JDK 21 and Gradle 9.9.3 with Android 17 preview SDK Platform 37.0.
 
 ```bash
 gradle --no-daemon --stacktrace testDebugUnitTest assembleDebug
