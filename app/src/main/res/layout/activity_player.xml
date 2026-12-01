@@ -253,9 +253,10 @@
                 android:id="@+id/tvPlayerTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:ellipsize="middle"
+                android:ellipsize="end"
                 android:gravity="center"
-                android:paddingHorizontal="54dp"
+                android:paddingStart="54dp"
+                android:paddingEnd="210dp"
                 android:shadowColor="#CC000000"
                 android:shadowRadius="4"
                 android:singleLine="true"
@@ -273,7 +274,7 @@
                     android:id="@+id/btnPlayerBack"
                     android:layout_width="@dimen/player_top_btn_size"
                     android:layout_height="@dimen/player_top_btn_size"
-                    android:background="@drawable/bg_player_icon_button"
+                    android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/cd_back"
                     android:padding="@dimen/player_top_icon_pad"
                     android:src="@drawable/ic_back" />
@@ -491,7 +492,7 @@
             android:layout_centerHorizontal="true"
             android:layout_marginBottom="@dimen/player_panel_margin_bottom"
             android:background="@drawable/bg_play_panel"
-            android:elevation="6dp"
+            android:elevation="0dp"
             android:gravity="center"
             android:orientation="horizontal">
 
