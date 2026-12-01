@@ -1,6 +1,8 @@
 {
-  "name": "Nexa Player",
-  "description": "Fully offline Android video player powered by LibVLC 3.5.1 with smooth seeking, customizable themes, gestures, subtitles, audio tracks, background play, PiP, and AES-GCM private vault.",
+  "name": "Suii Player",
+  "description": "Feature-rich Android video player powered by LibVLC with gesture controls, subtitles, audio tracks, background play, PiP, and AES-256 private vault.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }
