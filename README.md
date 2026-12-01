@@ -1,6 +1,6 @@
 # Nexa Player
 
-A focused Android video player built with Kotlin, Jetpack Compose and LibVLC.
+A focused Android video player built with Kotlin, Jetpack Compose and LibVLC. Debug APKs are split by CPU architecture to keep each download smaller.
 
 ## Features
 - Local video library powered by Android MediaStore.
@@ -11,7 +11,7 @@ A focused Android video player built with Kotlin, Jetpack Compose and LibVLC.
 - Vault imports are encrypted on-device and decrypted to a temporary cache file only for playback.
 
 ## Build
-Use JDK 21 and Gradle 9.3.1 with Android SDK Platform 36.1.
+Use JDK 21 and Gradle 9.9.3 with Android SDK Platform 37.
 
 ```bash
 gradle --no-daemon --stacktrace testDebugUnitTest assembleDebug
