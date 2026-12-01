@@ -258,7 +258,7 @@ public class PlayerActivity extends AppCompatActivity implements PlayerDialogsHe
         }
 
         int ac = prefs.getAccentColor();
-        tvFastBadge.setTextColor(0xFF78A9FF);
+        tvFastBadge.setTextColor(0xFF4F8DF7);
         tvAbBadge.setTextColor(0xFF78A9FF);
         seekBar.setProgressTintList(ColorStateList.valueOf(ac));
         seekBar.setThumbTintList(ColorStateList.valueOf(ac));
@@ -892,8 +892,7 @@ public class PlayerActivity extends AppCompatActivity implements PlayerDialogsHe
         }
 
         GradientDrawable panelBg = new GradientDrawable();
-        panelBg.setColor(0xFF101A25);
-        panelBg.setStroke(UiHelper.dp(this, 1), 0xFF1598AA);
+        panelBg.setColor(0xFF202126);
         panelBg.setCornerRadius(panelH * 0.39f);
         centerPlaybackPanel.setBackground(panelBg);
 
