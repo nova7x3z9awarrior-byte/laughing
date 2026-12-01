@@ -557,17 +557,27 @@
             android:orientation="vertical"
             android:paddingVertical="4dp">
 
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="8dp"
+                android:paddingTop="20dp"
+                android:paddingBottom="8dp"
+                android:text="Files"
+                android:textColor="@color/nexa_text_muted"
+                android:textSize="13sp" />
+
             <LinearLayout
                 android:id="@+id/btnTabVault"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_media_item"
-                android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="10dp"
+                android:background="?attr/selectableItemBackground"
+                android:layout_marginHorizontal="0dp"
+                android:layout_marginTop="0dp"
                 android:gravity="center_vertical"
-                android:minHeight="76dp"
+                android:minHeight="78dp"
                 android:orientation="horizontal"
-                android:paddingHorizontal="20dp"
+                android:paddingHorizontal="8dp"
                 android:paddingVertical="14dp">
 
                 <ImageView
@@ -581,7 +591,7 @@
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="18dp"
+                    android:layout_marginStart="16dp"
                     android:layout_weight="1"
                     android:orientation="vertical">
 
@@ -612,7 +622,18 @@
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
+                android:layout_marginStart="48dp"
                 android:background="@color/nexa_divider" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="8dp"
+                android:paddingTop="20dp"
+                android:paddingBottom="8dp"
+                android:text="Playback"
+                android:textColor="@color/nexa_text_muted"
+                android:textSize="13sp" />
 
             <LinearLayout
                 android:id="@+id/btnTabSettings"
@@ -620,9 +641,9 @@
                 android:layout_height="wrap_content"
                 android:background="?attr/selectableItemBackground"
                 android:gravity="center_vertical"
-                android:minHeight="68dp"
+                android:minHeight="78dp"
                 android:orientation="horizontal"
-                android:paddingHorizontal="20dp"
+                android:paddingHorizontal="8dp"
                 android:paddingVertical="14dp">
 
                 <ImageView
