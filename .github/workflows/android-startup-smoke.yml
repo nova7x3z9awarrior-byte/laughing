@@ -1,0 +1,77 @@
+name: Android startup smoke test
+
+on:
+  push:
+    branches:
+      - scratch-video-player
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  launch-on-emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android 17 compile SDK
+        shell: bash
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "platform-tools" "emulator" "system-images;android-35;google_apis;x86_64"
+          if [ ! -e "$ANDROID_HOME/platforms/android-37" ]; then
+            ln -s "$ANDROID_HOME/platforms/android-37.0" "$ANDROID_HOME/platforms/android-37"
+          fi
+
+      - name: Set up Gradle 9.9.3
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.9.3'
+
+      - name: Build debug APKs
+        run: gradle --no-daemon --stacktrace assembleDebug
+
+      - name: Boot emulator, install and launch app
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: |
+            set -euxo pipefail
+            APK="app/build/outputs/apk/debug/app-x86_64-debug.apk"
+            test -f "$APK"
+            adb install -r "$APK"
+            adb shell pm grant com.aistudio.nexaplayer.nx30vp android.permission.READ_MEDIA_VIDEO || true
+            adb logcat -c
+            adb shell am force-stop com.aistudio.nexaplayer.nx30vp
+            adb shell am start -W -n com.aistudio.nexaplayer.nx30vp/com.nexaplay.video.MainActivity
+            sleep 15
+            adb shell pidof com.aistudio.nexaplayer.nx30vp
+            adb logcat -d -v time > startup-logcat.txt
+            if grep -E "FATAL EXCEPTION|Fatal signal|UnsatisfiedLinkError|SIGABRT" startup-logcat.txt; then
+              echo "Startup crash signature detected in Android logcat."
+              exit 1
+            fi
+            echo "App remained running after launch."
+      - name: Upload startup log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-startup-log
+          path: startup-logcat.txt
+          if-no-files-found: ignore
