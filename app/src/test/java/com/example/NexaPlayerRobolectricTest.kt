@@ -97,7 +97,7 @@ class NexaPlayerRobolectricTest {
 
         val reordered = prefs.settings.value.categoryOrder.reversed()
         prefs.setCategoryOrder(reordered)
-        assertEquals(HomeCategory.UNPLAYED, prefs.settings.value.categoryOrder.first().category)
+        assertEquals(HomeCategory.PRIVATE_VAULT, prefs.settings.value.categoryOrder.first().category)
 
         prefs.resetCategoryOrder()
         assertEquals(HomeCategory.RECENTLY_PLAYED, prefs.settings.value.categoryOrder.first().category)
