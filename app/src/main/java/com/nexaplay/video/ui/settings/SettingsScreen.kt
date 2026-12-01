@@ -597,18 +597,6 @@ fun SettingsScreen(
                     }
                     SettingsDivider()
                 }
-                item(key = "row_show_clock") {
-                    SettingsSwitchRow("Show Status Bar Clock in Overlay", "Reveal status bar when controls are visible", settings.showStatusBarClock, Icons.Filled.Schedule) {
-                        prefs.setBool("show_clock", it) { s, v -> s.copy(showStatusBarClock = v) }
-                    }
-                    SettingsDivider()
-                }
-                item(key = "row_show_navbar") {
-                    SettingsSwitchRow("Show Navigation Bar With Controls", "Reveal system navigation bar alongside controls", settings.showNavBarWithControls, Icons.Filled.Fullscreen) {
-                        prefs.setBool("show_navbar", it) { s, v -> s.copy(showNavBarWithControls = v) }
-                    }
-                    SettingsDivider()
-                }
                 item(key = "row_show_rem") {
                     SettingsSwitchRow("Show Remaining Time", "Display -MM:SS remaining instead of total duration", settings.showRemainingTime, Icons.Filled.Timer) {
                         prefs.setBool("show_rem_time", it) { s, v -> s.copy(showRemainingTime = v) }
