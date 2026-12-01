@@ -1,8 +1,8 @@
-name: Android Debug APK
+name: Nexa Player Android Build
 
 on:
   push:
-    branches: [main, reference-ui-modernization]
+    branches: [main, reference-ui-modernization, scratch-video-player]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: android-debug-${{ github.ref }}
+  group: nexa-android-build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -19,9 +19,8 @@ jobs:
     name: Test and build debug APK
     runs-on: ubuntu-latest
     timeout-minutes: 45
-
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v7
 
       - name: Set up JDK 21
@@ -40,25 +39,7 @@ jobs:
         with:
           gradle-version: '9.3.1'
 
-      - name: Create temporary debug signing key
-        run: |
-          keytool -genkeypair -v \
-            -keystore debug.keystore \
-            -storepass android \
-            -alias androiddebugkey \
-            -keypass android \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000 \
-            -dname "CN=Android Debug,O=Android,C=US"
-
-      - name: Verify toolchain
-        run: |
-          java -version
-          gradle --version
-          sdkmanager --list_installed
-
-      - name: Run unit and Robolectric tests, then build APK
+      - name: Run tests and build APK
         run: gradle --no-daemon --stacktrace testDebugUnitTest assembleDebug
 
       - name: Upload debug APK

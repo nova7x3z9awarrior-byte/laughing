@@ -1,7 +1,2 @@
--keepattributes Signature,InnerClasses,EnclosingMethod
 -keep class org.videolan.libvlc.** { *; }
--keep class org.videolan.medialibrary.** { *; }
--keep class androidx.biometric.** { *; }
--keep class com.nexaplay.video.** { *; }
--keepclasseswithmembernames class * { native <methods>; }
--dontwarn org.videolan.**
+-dontwarn org.videolan.libvlc.**
