@@ -801,9 +801,10 @@ fun PlayerScreen(
                                 value = dispPos.toFloat().coerceIn(0f, dur.toFloat()),
                                 valueRange = 0f..dur.toFloat(),
                                 onValueChange = {
+                                    // Keep scrubbing responsive by updating only the local preview.
+                                    // Dispatch a single decoder seek when the user releases the thumb.
                                     isScrubbing = true
                                     scrubMs = it.toLong()
-                                    controller.seekScrubTo(scrubMs)
                                 },
                                 onValueChangeFinished = {
                                     controller.seekCoordinator.requestSeekImmediate(scrubMs, dur, fast = false)
