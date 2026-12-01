@@ -1,387 +1,345 @@
 package com.nexaplay.video
 
-import android.app.PictureInPictureParams
-import android.content.ContentValues
-import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
-import android.content.res.Configuration
-import android.graphics.Bitmap
-import android.media.AudioManager
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
-import android.os.Environment
-import android.os.Handler
-import android.os.Looper
-import android.provider.MediaStore
-import android.util.Rational
-import android.view.PixelCopy
-import android.view.SurfaceView
-import android.view.View
-import android.view.ViewGroup
 import android.view.WindowManager
-import android.widget.Toast
+import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.weight
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.nexaplay.video.data.media.FileOperations
-import com.nexaplay.video.data.model.OrientationPref
-import com.nexaplay.video.data.model.PlaybackQueueHolder
-import com.nexaplay.video.data.model.VideoItem
-import com.nexaplay.video.data.prefs.PrefsRepository
-import com.nexaplay.video.data.vault.VaultManager
-import com.nexaplay.video.playback.NexaPlayerController
-import com.nexaplay.video.ui.player.PlayerScreen
-import com.nexaplay.video.ui.theme.NexaTheme
+import com.nexaplay.video.data.formatDuration
+import com.nexaplay.video.ui.NexaBlue
+import com.nexaplay.video.ui.NexaMuted
+import com.nexaplay.video.ui.NexaSurface
+import com.nexaplay.video.ui.NexaSurfaceRaised
+import com.nexaplay.video.ui.NexaText
+import kotlinx.coroutines.delay
+import org.videolan.libvlc.LibVLC
+import org.videolan.libvlc.Media
+import org.videolan.libvlc.MediaPlayer
 import org.videolan.libvlc.util.VLCVideoLayout
 import java.io.File
-import java.io.FileOutputStream
 
-class PlayerActivity : AppCompatActivity() {
-    private lateinit var prefs: PrefsRepository
-    private lateinit var vaultManager: VaultManager
-    private lateinit var controller: NexaPlayerController
-    private var isInPipState by mutableStateOf(false)
-    private var brightnessFraction by mutableStateOf(-1f)
-    private var volumePercentState by mutableIntStateOf(50)
-    private var manualOrientationOverride by mutableStateOf(false)
+class PlayerActivity : ComponentActivity() {
+    private var libVlc: LibVLC? = null
+    private var mediaPlayer: MediaPlayer? = null
+    private var temporaryFile: File? = null
+    private var queue = arrayListOf<String>()
+    private var titles = arrayListOf<String>()
+    private var currentIndex = 0
+    private var activeTitle by mutableStateOf("Video")
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
-        prefs = PrefsRepository.getInstance(this)
-        vaultManager = VaultManager.getInstance(this)
-        controller = NexaPlayerController(
-            context = this,
-            prefs = prefs,
-            vaultManager = vaultManager,
-            onFinishPlayer = { finish() }
+        queue = intent.getStringArrayListExtra(EXTRA_QUEUE) ?: arrayListOf()
+        titles = intent.getStringArrayListExtra(EXTRA_TITLES) ?: arrayListOf()
+        currentIndex = intent.getIntExtra(EXTRA_INDEX, 0)
+        val singleUri = intent.getStringExtra(EXTRA_SINGLE_URI) ?: if (intent.action == Intent.ACTION_VIEW) intent.data?.toString() else null
+        val singleTitle = intent.getStringExtra(EXTRA_SINGLE_TITLE)
+        if (singleUri != null) {
+            queue = arrayListOf(singleUri)
+            titles = arrayListOf(singleTitle ?: "Video")
+            currentIndex = 0
+            if (intent.getBooleanExtra(EXTRA_DELETE_TEMP, false)) {
+                temporaryFile = File(Uri.parse(singleUri).path ?: "")
+            }
+        }
+        if (queue.isNotEmpty()) activeTitle = titles.getOrNull(currentIndex) ?: "Video"
+        if (queue.isEmpty()) {
+            finish()
+            return
+        }
+
+        val options = arrayListOf(
+            "--aout=android_audiotrack",
+            "--file-caching=200",
+            "--network-caching=600",
+            "--input-fast-seek",
+            "--avcodec-fast",
+            "--no-stats",
+            "--no-video-title-show"
         )
-
-        handleLaunchIntent(intent)
-        val initialVideo = PlaybackQueueHolder.queue.getOrNull(PlaybackQueueHolder.currentIndex)
-        applyOrientationPreference(
-            pref = prefs.settings.value.defaultOrientation,
-            videoWidth = initialVideo?.width ?: 0,
-            videoHeight = initialVideo?.height ?: 0
-        )
-        updateKeepScreenOn(prefs.settings.value.keepScreenOn)
-        syncInitialVolumePercent()
-
-        if (prefs.settings.value.immersiveStart) {
-            updateSystemBars(controlsVisible = false)
+        try {
+            libVlc = LibVLC(this, options)
+            mediaPlayer = MediaPlayer(libVlc)
+        } catch (_: Throwable) {
+            finish()
+            return
         }
 
         setContent {
-            val settings by prefs.settings.collectAsStateWithLifecycle()
-            val playerState by controller.state.collectAsStateWithLifecycle()
-
-            LaunchedEffect(settings.keepScreenOn) {
-                updateKeepScreenOn(settings.keepScreenOn)
-            }
-
-            LaunchedEffect(playerState.currentVideo?.stableKey) {
-                manualOrientationOverride = false
-            }
-
-            LaunchedEffect(
-                settings.defaultOrientation,
-                playerState.videoWidth,
-                playerState.videoHeight,
-                manualOrientationOverride
-            ) {
-                if (!manualOrientationOverride) {
-                    applyOrientationPreference(
-                        pref = settings.defaultOrientation,
-                        videoWidth = playerState.videoWidth,
-                        videoHeight = playerState.videoHeight
-                    )
-                }
-            }
-
-            val subPicker = rememberLauncherForActivityResult(
-                ActivityResultContracts.OpenDocument()
-            ) { uri ->
-                if (uri != null) {
-                    val name = FileOperations.resolveDisplayName(this@PlayerActivity, uri)
-                    controller.addExternalSubtitle(uri, name)
-                }
-            }
-
-            BackHandler {
-                finish()
-            }
-
-            NexaTheme(settings = settings) {
-                PlayerScreen(
-                    controller = controller,
-                    state = playerState,
-                    settings = settings,
-                    prefs = prefs,
-                    isInPip = isInPipState,
-                    brightnessPercent = ((if (brightnessFraction < 0f) 0.5f else brightnessFraction) * 100f).toInt(),
-                    volumePercent = volumePercentState,
-                    onAdjustBrightness = { delta -> adjustBrightness(delta) },
-                    onAdjustVolume = { delta -> adjustVolume(delta) },
-                    onControlsVisibilityChanged = { visible -> updateSystemBars(visible) },
-                    onToggleOrientation = { cycleOrientation() },
-                    onPickExternalSubtitle = { subPicker.launch(arrayOf("*/*")) },
-                    onEnterPip = { enterPipIfSupported() },
-                    onOpenSettings = { startActivity(Intent(this@PlayerActivity, SettingsActivity::class.java)) },
-                    onBack = { finish() }
-                )
-            }
-        }
-
-        controller.playCurrentIndex()
-    }
-
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        setIntent(intent)
-        if (handleLaunchIntent(intent)) {
-            controller.playCurrentIndex()
-        }
-    }
-
-    private fun handleLaunchIntent(intent: Intent?): Boolean {
-        val dataUri: Uri? = intent?.data
-        if (intent?.action == Intent.ACTION_VIEW && dataUri != null) {
-            val name = FileOperations.resolveDisplayName(this, dataUri)
-            val extItem = VideoItem(
-                id = null,
-                title = name,
-                path = dataUri.toString(),
-                uriString = dataUri.toString(),
-                folderId = "external",
-                folderName = "External",
-                isSafItem = dataUri.scheme == "content"
+            PlayerSurface(
+                player = mediaPlayer!!,
+                title = activeTitle,
+                onReady = { playIndex(currentIndex) },
+                onBack = { finish() },
+                onPrevious = { if (currentIndex > 0) { currentIndex--; playIndex(currentIndex) } },
+                onNext = { if (currentIndex < queue.lastIndex) { currentIndex++; playIndex(currentIndex) } }
             )
-            PlaybackQueueHolder.queue = mutableListOf(extItem)
-            PlaybackQueueHolder.currentIndex = 0
-            PlaybackQueueHolder.startInBackground = false
-            return true
-        }
-        return false
-    }
-
-    private fun updateSystemBars(controlsVisible: Boolean) {
-        val s = prefs.settings.value
-        val insetsController = WindowCompat.getInsetsController(window, window.decorView)
-        insetsController.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        if (!controlsVisible) {
-            insetsController.hide(WindowInsetsCompat.Type.systemBars())
-        } else {
-            if (s.showStatusBarClock) insetsController.show(WindowInsetsCompat.Type.statusBars())
-            else insetsController.hide(WindowInsetsCompat.Type.statusBars())
-            if (s.showNavBarWithControls) insetsController.show(WindowInsetsCompat.Type.navigationBars())
-            else insetsController.hide(WindowInsetsCompat.Type.navigationBars())
         }
     }
 
-    private fun updateKeepScreenOn(keep: Boolean) {
-        if (keep) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-    }
-
-    private fun applyOrientationPreference(
-        pref: OrientationPref,
-        videoWidth: Int = 0,
-        videoHeight: Int = 0
-    ) {
-        requestedOrientation = when (pref) {
-            OrientationPref.LANDSCAPE, OrientationPref.ROTATE_90 -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-            OrientationPref.PORTRAIT, OrientationPref.ROTATE_180 -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
-            OrientationPref.ROTATE_270 -> ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE
-            OrientationPref.SYSTEM_SENSOR -> ActivityInfo.SCREEN_ORIENTATION_SENSOR
-            OrientationPref.AUTO_VIDEO -> when {
-                videoWidth > 0 && videoHeight > 0 && videoWidth > videoHeight ->
-                    ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-                videoWidth > 0 && videoHeight > 0 ->
-                    ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
-                else -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-            }
+    private fun playIndex(index: Int) {
+        val player = mediaPlayer ?: return
+        val engine = libVlc ?: return
+        activeTitle = titles.getOrNull(index) ?: "Video"
+        runCatching {
+            val media = Media(engine, Uri.parse(queue[index]))
+            player.media = media
+            media.release()
+            player.play()
         }
-    }
-
-    private fun cycleOrientation() {
-        manualOrientationOverride = true
-        val currentlyLandscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-        requestedOrientation = if (currentlyLandscape) {
-            ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
-        } else {
-            ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-        }
-    }
-
-    private fun syncInitialVolumePercent() {
-        val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
-        val max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
-        val cur = am.getStreamVolume(AudioManager.STREAM_MUSIC)
-        volumePercentState = ((cur.toFloat() / max) * 100f).toInt().coerceIn(0, 100)
-    }
-
-    private fun adjustBrightness(deltaNorm: Float): Int {
-        if (brightnessFraction < 0f) {
-            val cur = window.attributes.screenBrightness
-            brightnessFraction = if (cur in 0f..1f) cur else 0.5f
-        }
-        brightnessFraction = (brightnessFraction + deltaNorm).coerceIn(0.01f, 1.0f)
-        val lp = window.attributes
-        lp.screenBrightness = brightnessFraction
-        window.attributes = lp
-        return (brightnessFraction * 100f).toInt().coerceIn(1, 100)
-    }
-
-    private var accumVolDelta = 0f
-    private fun adjustVolume(deltaNorm: Float): Int {
-        val am = getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return volumePercentState
-        val max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
-        accumVolDelta += deltaNorm * max
-        val step = accumVolDelta.toInt()
-        if (step != 0) {
-            accumVolDelta -= step
-            val cur = am.getStreamVolume(AudioManager.STREAM_MUSIC)
-            val next = (cur + step).coerceIn(0, max)
-            am.setStreamVolume(AudioManager.STREAM_MUSIC, next, 0)
-            volumePercentState = ((next.toFloat() / max) * 100f).toInt().coerceIn(0, 100)
-        } else {
-            val pct = (volumePercentState + (deltaNorm * 100f)).toInt().coerceIn(0, 100)
-            volumePercentState = pct
-        }
-        return volumePercentState
-    }
-
-    private fun captureVideoScreenshot(layout: VLCVideoLayout?) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-            Toast.makeText(this, "Screenshot requires Android 8.0+", Toast.LENGTH_SHORT).show()
-            return
-        }
-        val surfaceView = findSurfaceView(layout)
-        val w = (surfaceView?.width ?: window.decorView.width).coerceAtLeast(1)
-        val h = (surfaceView?.height ?: window.decorView.height).coerceAtLeast(1)
-        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-        val handler = Handler(Looper.getMainLooper())
-        val callback = PixelCopy.OnPixelCopyFinishedListener { res ->
-            if (res == PixelCopy.SUCCESS) {
-                val saved = saveScreenshotBitmap(bmp)
-                Toast.makeText(this, if (saved) "Screenshot saved to Pictures/NexaPlayer" else "Failed to save screenshot", Toast.LENGTH_SHORT).show()
-            } else {
-                Toast.makeText(this, "Unable to capture frame", Toast.LENGTH_SHORT).show()
-            }
-            bmp.recycle()
-        }
-        try {
-            if (surfaceView != null && surfaceView.holder.surface.isValid) {
-                PixelCopy.request(surfaceView, bmp, callback, handler)
-            } else {
-                PixelCopy.request(window, bmp, callback, handler)
-            }
-        } catch (_: Exception) {
-            bmp.recycle()
-            Toast.makeText(this, "Screenshot unavailable", Toast.LENGTH_SHORT).show()
-        }
-    }
-
-    private fun findSurfaceView(root: View?): SurfaceView? {
-        if (root == null) return null
-        if (root is SurfaceView) return root
-        if (root is ViewGroup) {
-            for (i in 0 until root.childCount) {
-                val found = findSurfaceView(root.getChildAt(i))
-                if (found != null) return found
-            }
-        }
-        return null
-    }
-
-    private fun saveScreenshotBitmap(bmp: Bitmap): Boolean {
-        val name = "NexaShot_${System.currentTimeMillis()}.png"
-        return try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                val cv = ContentValues().apply {
-                    put(MediaStore.Images.Media.DISPLAY_NAME, name)
-                    put(MediaStore.Images.Media.MIME_TYPE, "image/png")
-                    put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/NexaPlayer")
-                }
-                val uri = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv) ?: return false
-                contentResolver.openOutputStream(uri)?.use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
-                true
-            } else {
-                val dir = File(getExternalFilesDir(Environment.DIRECTORY_PICTURES), "NexaPlayer").apply { mkdirs() }
-                FileOutputStream(File(dir, name)).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
-                true
-            }
-        } catch (_: Exception) {
-            false
-        }
-    }
-
-    private fun enterPipIfSupported() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            try {
-                val params = PictureInPictureParams.Builder()
-                    .setAspectRatio(Rational(16, 9))
-                    .build()
-                enterPictureInPictureMode(params)
-            } catch (_: Exception) {
-                Toast.makeText(this, "Picture-in-Picture unavailable", Toast.LENGTH_SHORT).show()
-            }
-        }
-    }
-
-    override fun onUserLeaveHint() {
-        super.onUserLeaveHint()
-        if (prefs.settings.value.autoPipOnLeave && controller.state.value.isPlaying) {
-            enterPipIfSupported()
-        }
-    }
-
-    override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
-        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
-        isInPipState = isInPictureInPictureMode
-    }
-
-    override fun onPause() {
-        super.onPause()
-        controller.saveCurrentPositionNow()
-        val keepPlaying = isInPipState || controller.state.value.isBackgroundPlay
-        if (!keepPlaying && !isFinishing) {
-            controller.pausePlayback()
-        }
-    }
-
-    override fun onStop() {
-        super.onStop()
-        val keepPlaying = isInPipState || controller.state.value.isBackgroundPlay
-        if (!keepPlaying) {
-            controller.detachVideoLayoutIfNeeded(isInPipState)
-        }
-    }
-
-    override fun onRestart() {
-        super.onRestart()
-        controller.reattachIfNeeded()
     }
 
     override fun onDestroy() {
-        controller.release()
+        runCatching { mediaPlayer?.stop() }
+        runCatching { mediaPlayer?.detachViews() }
+        runCatching { mediaPlayer?.release() }
+        runCatching { libVlc?.release() }
+        temporaryFile?.delete()
         super.onDestroy()
+    }
+
+    companion object {
+        const val EXTRA_QUEUE = "queue"
+        const val EXTRA_TITLES = "titles"
+        const val EXTRA_INDEX = "index"
+        const val EXTRA_SINGLE_URI = "single_uri"
+        const val EXTRA_SINGLE_TITLE = "single_title"
+        const val EXTRA_DELETE_TEMP = "delete_temp"
+    }
+}
+
+@Composable
+private fun PlayerSurface(
+    player: MediaPlayer,
+    title: String,
+    onReady: () -> Unit,
+    onBack: () -> Unit,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit
+) {
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("player_controls", 0) }
+    var showControls by remember { mutableStateOf(true) }
+    var locked by remember { mutableStateOf(false) }
+    var customize by remember { mutableStateOf(false) }
+    var speedMenu by remember { mutableStateOf(false) }
+    var speed by remember { mutableFloatStateOf(1f) }
+    var position by remember { mutableLongStateOf(0L) }
+    var duration by remember { mutableLongStateOf(0L) }
+    var playing by remember { mutableStateOf(true) }
+    var progressThickness by remember { mutableFloatStateOf(prefs.getFloat("progress_thickness", 3f)) }
+    var progressWidth by remember { mutableFloatStateOf(prefs.getFloat("progress_width", 1f)) }
+    var aspect by remember { mutableStateOf("Fit") }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            position = player.time.coerceAtLeast(0L)
+            duration = player.length.coerceAtLeast(0L)
+            playing = player.isPlaying
+            delay(250)
+        }
+    }
+    LaunchedEffect(showControls, locked, customize) {
+        if (showControls && !locked && !customize) {
+            delay(3600)
+            showControls = false
+        }
+    }
+    DisposableEffect(showControls) {
+        val activity = context as? ComponentActivity
+        if (activity != null) {
+            val controller = WindowCompat.getInsetsController(activity.window, activity.window.decorView)
+            if (showControls) controller.show(WindowInsetsCompat.Type.systemBars())
+            else controller.hide(WindowInsetsCompat.Type.systemBars())
+        }
+        onDispose { }
+    }
+
+    BackHandler { onBack() }
+
+    Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+        AndroidView(
+            factory = { viewContext ->
+                VLCVideoLayout(viewContext).also { layout ->
+                    player.attachViews(layout, null, false, false)
+                    onReady()
+                }
+            },
+            modifier = Modifier.fillMaxSize()
+        )
+
+        Box(
+            modifier = Modifier.fillMaxSize().pointerInput(locked) {
+                detectTapGestures {
+                    if (locked) showControls = true else showControls = !showControls
+                }
+            }
+        )
+
+        if (locked) {
+            Surface(
+                color = NexaSurface,
+                shape = RoundedCornerShape(50),
+                modifier = Modifier.align(Alignment.CenterEnd).padding(18.dp)
+                    .clickable { locked = false; showControls = true }
+            ) {
+                Text("Unlock", color = NexaText, modifier = Modifier.padding(horizontal = 16.dp, vertical = 11.dp))
+            }
+        }
+
+        if (showControls && !locked) {
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().background(Color(0xFF10151D)).padding(horizontal = 18.dp, vertical = 14.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("‹", color = NexaText, fontSize = 30.sp, modifier = Modifier.clickable(onClick = onBack).padding(end = 14.dp))
+                        Text(title, color = NexaText, fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.weight(1f))
+                        Text("Lock", color = NexaMuted, modifier = Modifier.clickable { locked = true; showControls = false }.padding(8.dp))
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        PlayerTool("Speed") { speedMenu = true }
+                        PlayerTool(aspect) { aspect = when (aspect) { "Fit" -> "Fill"; "Fill" -> "Crop"; else -> "Fit" }; player.aspectRatio = when (aspect) { "Fill" -> "16:9"; "Crop" -> "4:3"; else -> null } }
+                        PlayerTool("Customize") { customize = !customize }
+                        DropdownMenu(expanded = speedMenu, onDismissRequest = { speedMenu = false }) {
+                            listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f).forEach { value ->
+                                DropdownMenuItem(
+                                    text = { Text("${value}×") },
+                                    onClick = { speed = value; player.setRate(value); speedMenu = false }
+                                )
+                            }
+                        }
+                    }
+                }
+
+                if (customize) {
+                    Surface(color = Color(0xFF151B24), shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp), modifier = Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(20.dp)) {
+                            Text("Playback controls", color = NexaText, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                            Text("Progress thickness", color = NexaMuted, modifier = Modifier.padding(top = 12.dp))
+                            Slider(value = progressThickness, onValueChange = { progressThickness = it }, valueRange = 1f..8f)
+                            Text("Progress bar width", color = NexaMuted)
+                            Slider(value = progressWidth, onValueChange = { progressWidth = it }, valueRange = 0.55f..1f)
+                            Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
+                                PlayerTool("Done") {
+                                    prefs.edit().putFloat("progress_thickness", progressThickness)
+                                        .putFloat("progress_width", progressWidth).apply()
+                                    customize = false
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().background(Color(0xFF10151D)).padding(horizontal = 18.dp, vertical = 16.dp)
+                    ) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            Text(formatDuration(position), color = NexaText, fontSize = 12.sp)
+                            Text(formatDuration(duration), color = NexaMuted, fontSize = 12.sp)
+                        }
+                        BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            Canvas(
+                                modifier = Modifier.fillMaxWidth(progressWidth).height(28.dp)
+                                    .pointerInput(duration) {
+                                        detectTapGestures { tap ->
+                                            if (duration > 0) player.time = (duration * (tap.x / size.width).coerceIn(0f, 1f)).toLong()
+                                        }
+                                    }
+                                    .pointerInput(duration) {
+                                        detectDragGestures { change, _ ->
+                                            if (duration > 0) player.time = (duration * (change.position.x / size.width).coerceIn(0f, 1f)).toLong()
+                                        }
+                                    }
+                            ) {
+                                val centerY = size.height / 2f
+                                val endX = size.width
+                                val progressX = if (duration > 0) endX * (position.toFloat() / duration).coerceIn(0f, 1f) else 0f
+                                val stroke = progressThickness.dp.toPx()
+                                drawLine(Color(0xFF3A4553), Offset(0f, centerY), Offset(endX, centerY), strokeWidth = stroke)
+                                drawLine(NexaBlue, Offset(0f, centerY), Offset(progressX, centerY), strokeWidth = stroke)
+                                drawCircle(NexaBlue, radius = stroke * 1.35f, center = Offset(progressX, centerY))
+                            }
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("Previous", color = NexaMuted, modifier = Modifier.clickable(onClick = onPrevious).padding(14.dp))
+                            Text(if (playing) "Ⅱ" else "▶", color = NexaText, fontSize = 30.sp, modifier = Modifier.clickable {
+                                if (player.isPlaying) player.pause() else player.play()
+                                playing = player.isPlaying
+                            }.padding(horizontal = 28.dp, vertical = 8.dp))
+                            Text("Next", color = NexaMuted, modifier = Modifier.clickable(onClick = onNext).padding(14.dp))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlayerTool(label: String, onClick: () -> Unit) {
+    Surface(
+        color = NexaSurfaceRaised,
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.clickable(onClick = onClick)
+    ) {
+        Text(label, color = NexaText, fontSize = 12.sp, fontWeight = FontWeight.Medium, modifier = Modifier.padding(horizontal = 13.dp, vertical = 9.dp))
     }
 }
