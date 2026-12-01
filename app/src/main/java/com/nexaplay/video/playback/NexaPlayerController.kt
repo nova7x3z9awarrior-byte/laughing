@@ -247,7 +247,7 @@ class NexaPlayerController(
         attachedLayout = layout
         val mp = mediaPlayer ?: return
         if (!viewsAttached) {
-            mp.attachViews(layout, null, true, false)
+            mp.attachViews(layout, null, true, true)
             viewsAttached = true
             applyAspectAndScale(layout.width, layout.height)
         }
@@ -265,7 +265,7 @@ class NexaPlayerController(
         val layout = attachedLayout ?: return
         val mp = mediaPlayer ?: return
         if (!viewsAttached) {
-            mp.attachViews(layout, null, true, false)
+            mp.attachViews(layout, null, true, true)
             viewsAttached = true
             applyAspectAndScale(layout.width, layout.height)
             if (_state.value.currentVideo != null && mp.hasMedia() && !mp.isPlaying) {
