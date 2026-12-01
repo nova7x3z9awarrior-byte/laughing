@@ -189,7 +189,7 @@ final class UiHelper {
         LinearLayout row = new LinearLayout(ctx);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setMinimumHeight(dp(ctx, compact ? 38 : 42));
+        row.setMinimumHeight(dp(ctx, compact ? 44 : 52));
         int pH = dp(ctx, compact ? 6 : 8);
         int pV = dp(ctx, compact ? 6 : 8);
         row.setPadding(pH, pV, pH, pV);
@@ -200,13 +200,13 @@ final class UiHelper {
 
         ImageView iv = new ImageView(ctx);
         iv.setImageResource(iconRes);
-        iv.setImageTintList(ColorStateList.valueOf(danger ? 0xFFE53935 : 0xFFD4D8E2));
+        iv.setImageTintList(ColorStateList.valueOf(danger ? 0xFFE53935 : 0xFFB8CBD8));
         int iconSize = dp(ctx, compact ? 18 : 20);
         row.addView(iv, new LinearLayout.LayoutParams(iconSize, iconSize));
 
         TextView tv = new TextView(ctx);
         tv.setText(label);
-        tv.setTextColor(danger ? 0xFFE53935 : 0xFFF1F3F7);
+        tv.setTextColor(danger ? 0xFFE53935 : 0xFFF4F7FA);
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, compact ? 13f : 14f);
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         tlp.setMargins(dp(ctx, compact ? 11 : 12), 0, dp(ctx, 8), 0);
@@ -215,7 +215,7 @@ final class UiHelper {
         if (valueBadge != null && !valueBadge.isEmpty()) {
             TextView tvVal = new TextView(ctx);
             tvVal.setText(valueBadge);
-            tvVal.setTextColor(0xFF65A3FF);
+            tvVal.setTextColor(0xFF70E0E8);
             tvVal.setTextSize(TypedValue.COMPLEX_UNIT_SP, compact ? 11.5f : 12f);
             tvVal.setTypeface(Typeface.DEFAULT_BOLD);
             row.addView(tvVal);

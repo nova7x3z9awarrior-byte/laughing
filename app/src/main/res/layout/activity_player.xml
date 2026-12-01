@@ -243,6 +243,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_alignParentTop="true"
+            android:background="@drawable/bg_player_controls"
+            android:layout_marginHorizontal="10dp"
+            android:layout_marginTop="8dp"
             android:orientation="vertical"
             android:paddingTop="6dp">
 
@@ -270,7 +273,7 @@
                     android:id="@+id/btnPlayerBack"
                     android:layout_width="@dimen/player_top_btn_size"
                     android:layout_height="@dimen/player_top_btn_size"
-                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:background="@drawable/bg_player_icon_button"
                     android:contentDescription="@string/cd_back"
                     android:padding="@dimen/player_top_icon_pad"
                     android:src="@drawable/ic_back" />
@@ -308,8 +311,8 @@
             android:layout_height="wrap_content"
             android:layout_alignParentTop="true"
             android:layout_alignParentEnd="true"
-            android:layout_marginTop="24dp"
-            android:layout_marginEnd="12dp"
+            android:layout_marginTop="22dp"
+            android:layout_marginEnd="20dp"
             android:gravity="center"
             android:orientation="horizontal">
 
@@ -349,7 +352,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_above="@id/centerPlaybackPanel"
-            android:layout_marginBottom="4dp"
+            android:layout_marginHorizontal="10dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_player_controls"
             android:orientation="vertical"
             android:paddingHorizontal="12dp"
             android:paddingBottom="@dimen/player_bottom_controls_padding_bottom">
@@ -501,7 +506,7 @@
                 android:id="@+id/panelDividerLeft"
                 android:layout_width="1dp"
                 android:layout_height="match_parent"
-                android:background="#26FFFFFF" />
+                android:background="@color/nexa_border" />
 
             <ImageView
                 android:id="@+id/btnSeekBack10"

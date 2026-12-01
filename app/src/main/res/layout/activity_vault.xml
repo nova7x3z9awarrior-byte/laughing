@@ -9,8 +9,8 @@
     <LinearLayout
         android:id="@+id/vaultTopBar"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:background="@color/nexa_bg"
+        android:layout_height="64dp"
+        android:background="@color/nexa_bar"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="10dp">
@@ -59,9 +59,12 @@
             android:layout_height="wrap_content"
             android:gravity="center_horizontal"
             android:orientation="vertical"
-            android:paddingHorizontal="24dp"
-            android:paddingTop="24dp"
-            android:paddingBottom="16dp">
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_vault_hero"
+            android:paddingHorizontal="18dp"
+            android:paddingTop="28dp"
+            android:paddingBottom="22dp">
 
             <ImageView
                 android:id="@+id/ivVaultHero"
@@ -99,8 +102,8 @@
 
                 <TextView
                     android:id="@+id/pinBox1"
-                    android:layout_width="48dp"
-                    android:layout_height="50dp"
+                    android:layout_width="50dp"
+                    android:layout_height="54dp"
                     android:layout_marginHorizontal="6dp"
                     android:background="@drawable/bg_pin_box"
                     android:gravity="center"
@@ -185,7 +188,9 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:paddingTop="6dp"
+            android:paddingStart="10dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="10dp"
             android:paddingBottom="84dp" />
 
         <Button

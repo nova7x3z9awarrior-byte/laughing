@@ -25,4 +25,8 @@
     <color name="nexa_icon_disabled">#65788A</color>
     <color name="player_panel_bg">#151F2B</color>
     <color name="player_divider">#304252</color>
+    <color name="nexa_scrim_solid">#E6101822</color>
+    <color name="nexa_card_pressed">#253746</color>
+    <color name="nexa_keypad_surface">#182633</color>
+    <color name="nexa_player_panel">#101A25</color>
 </resources>

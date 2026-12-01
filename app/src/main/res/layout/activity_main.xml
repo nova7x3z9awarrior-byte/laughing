@@ -9,7 +9,7 @@
     <LinearLayout
         android:id="@+id/topBar"
         android:layout_width="match_parent"
-        android:layout_height="62dp"
+        android:layout_height="68dp"
         android:background="@color/nexa_bar"
         android:elevation="2dp"
         android:gravity="center_vertical"
@@ -98,7 +98,7 @@
                 <HorizontalScrollView
                     android:id="@+id/chipBar"
                     android:layout_width="match_parent"
-                    android:layout_height="52dp"
+                    android:layout_height="58dp"
                     android:overScrollMode="never"
                     android:scrollbars="none">
 
@@ -294,7 +294,8 @@
                 <LinearLayout
                     android:id="@+id/subFilterBar"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
+                    android:layout_height="54dp"
+                    android:background="@color/nexa_bar"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:paddingStart="16dp"
@@ -504,8 +505,10 @@
                 android:layout_height="match_parent"
                 android:clipToPadding="false"
                 android:overScrollMode="ifContentScrolls"
-                android:paddingTop="2dp"
-                android:paddingBottom="84dp" />
+                android:paddingStart="10dp"
+                android:paddingTop="8dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="92dp" />
         </FrameLayout>
 
         <LinearLayout
@@ -556,9 +559,11 @@
                 android:id="@+id/btnTabVault"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="?attr/selectableItemBackground"
+                android:background="@drawable/bg_media_item"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="10dp"
                 android:gravity="center_vertical"
-                android:minHeight="68dp"
+                android:minHeight="76dp"
                 android:orientation="horizontal"
                 android:paddingHorizontal="20dp"
                 android:paddingVertical="14dp">
@@ -696,9 +701,10 @@
     <LinearLayout
         android:id="@+id/bottomBar"
         android:layout_width="match_parent"
-        android:layout_height="66dp"
+        android:layout_height="72dp"
         android:layout_alignParentBottom="true"
         android:background="@color/nexa_bar"
+        android:elevation="10dp"
         android:orientation="horizontal">
 
         <LinearLayout

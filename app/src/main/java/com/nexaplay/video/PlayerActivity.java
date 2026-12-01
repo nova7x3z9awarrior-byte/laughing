@@ -892,8 +892,8 @@ public class PlayerActivity extends AppCompatActivity implements PlayerDialogsHe
         }
 
         GradientDrawable panelBg = new GradientDrawable();
-        panelBg.setColor(0xE6181A22);
-        panelBg.setStroke(UiHelper.dp(this, 1), 0xFF282C38);
+        panelBg.setColor(0xFF101A25);
+        panelBg.setStroke(UiHelper.dp(this, 1), 0xFF1598AA);
         panelBg.setCornerRadius(panelH * 0.39f);
         centerPlaybackPanel.setBackground(panelBg);
 
@@ -2082,14 +2082,14 @@ public class PlayerActivity extends AppCompatActivity implements PlayerDialogsHe
 
                 TextView num = new TextView(this);
                 num.setText(active ? "▶" : String.valueOf(i + 1));
-                num.setTextColor(active ? Color.WHITE : 0xFF777B87);
+                num.setTextColor(active ? Color.WHITE : 0xFF788A9D);
                 num.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
                 num.setTypeface(Typeface.DEFAULT_BOLD);
                 num.setGravity(Gravity.CENTER);
                 row.addView(num, new LinearLayout.LayoutParams(numW, ViewGroup.LayoutParams.WRAP_CONTENT));
 
                 FrameLayout thumbBox = new FrameLayout(this);
-                thumbBox.setBackgroundColor(0xFF1B2030);
+                thumbBox.setBackgroundColor(0xFF151F2B);
                 thumbBox.setOutlineProvider(new ViewOutlineProvider() {
                     @Override public void getOutline(View view, Outline outline) {
                         outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), thumbRadius);
@@ -2509,7 +2509,7 @@ public class PlayerActivity extends AppCompatActivity implements PlayerDialogsHe
             boolean pOn = prefs.isPitchPreserveSpeed();
             swPitch.setChecked(pOn);
             swPitch.setThumbTintList(ColorStateList.valueOf(pOn ? 0xFFFFFFFF : 0xFFE4E7EE));
-            swPitch.setTrackTintList(ColorStateList.valueOf(pOn ? 0xFF20B8C9 : 0xFF2A2E3B));
+            swPitch.setTrackTintList(ColorStateList.valueOf(pOn ? 0xFF20B8C9 : 0xFF202F3D));
             swPitch.setOnCheckedChangeListener((b, chk) -> {
                 swPitch.setThumbTintList(ColorStateList.valueOf(chk ? 0xFFFFFFFF : 0xFFE4E7EE));
                 swPitch.setTrackTintList(ColorStateList.valueOf(chk ? 0xFF20B8C9 : 0xFF2A2E3B));

@@ -540,7 +540,7 @@ public class MainActivity extends AppCompatActivity {
         EditText et = searchView.findViewById(androidx.appcompat.R.id.search_src_text);
         if (et != null) {
             et.setTextColor(0xFFF4F7FA);
-            et.setHintTextColor(0xFF777B87);
+            et.setHintTextColor(0xFF788A9D);
             et.setTextSize(14f);
         }
         ImageView closeBtn = searchView.findViewById(androidx.appcompat.R.id.search_close_btn);
@@ -575,7 +575,7 @@ public class MainActivity extends AppCompatActivity {
         ((TextView) findViewById(R.id.btnBatchVault)).setTextColor(0xFF70E0E8);
         ImageView tabVaultIcon = findViewById(R.id.ivTabVaultIcon);
         ImageView tabSettingsIcon = findViewById(R.id.ivTabSettingsIcon);
-        if (tabVaultIcon != null) tabVaultIcon.setImageTintList(ColorStateList.valueOf(0xFFD4D8E2));
+        if (tabVaultIcon != null) tabVaultIcon.setImageTintList(ColorStateList.valueOf(0xFFB8CBD8));
         if (tabSettingsIcon != null) tabSettingsIcon.setImageTintList(ColorStateList.valueOf(0xFFD4D8E2));
         if (btnFilter != null) {
             btnFilter.setImageTintList(ColorStateList.valueOf(filterSpec.isActive() ? accent : 0xFFB6C5D2));
@@ -589,7 +589,7 @@ public class MainActivity extends AppCompatActivity {
             ivNavVideo.setImageResource(R.drawable.ic_nav_media_active);
             ivNavVideo.setImageTintList(null);
             ivNavSettings.setBackground(null);
-            ivNavSettings.setImageTintList(ColorStateList.valueOf(0xFF8E94A3));
+            ivNavSettings.setImageTintList(ColorStateList.valueOf(0xFF9AABBA));
         } else {
             ivNavSettings.setBackground(pillBg);
             ivNavSettings.setImageTintList(ColorStateList.valueOf(0xFF70E0E8));
@@ -1251,7 +1251,7 @@ public class MainActivity extends AppCompatActivity {
         root.setPadding(p, UiHelper.dp(this, 12), p, UiHelper.dp(this, 20));
 
         View handle = new View(this);
-        handle.setBackgroundColor(0xFF292D3A);
+        handle.setBackgroundColor(0xFF304252);
         LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(UiHelper.dp(this, 38), UiHelper.dp(this, 4));
         hlp.gravity = Gravity.CENTER_HORIZONTAL;
         root.addView(handle, hlp);
